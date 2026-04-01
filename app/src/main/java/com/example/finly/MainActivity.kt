@@ -16,6 +16,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.finly.ui.theme.FinlyTheme
 import com.example.finly.views.LoginView
 import com.example.finly.views.RegisterView
+import com.example.finly.views.DashboardView
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,6 +49,10 @@ fun AppNavigation() {
         composable("register_route") {
             RegisterView(navController = navController)
 
+        }
+
+        composable("dashboard_route") {
+            DashboardView(navController = navController)
         }
 
         composable("main_screen") {

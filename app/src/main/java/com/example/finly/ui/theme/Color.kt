@@ -55,7 +55,7 @@ val DarkOnBackground = Color(0xFFFFFFFF)
 val DarkSurface = Color(0xFF042C53)            // Cards
 val DarkOnSurface = Color(0xFFFFFFFF)
 
-val DarkSurfaceVariant = Color(0xFF08508F)
+val DarkSurfaceVariant = Color(0xFF4277AC)
 val DarkOnSurfaceVariant = Color(0xFFFFFFFF)
 
 val DarkOutline = Color(0xFF85B7EB)

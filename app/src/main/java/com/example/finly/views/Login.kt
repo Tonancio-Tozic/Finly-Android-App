@@ -86,7 +86,7 @@ fun LoginView(navController: NavController) {
 
         LoginButtonsSection(
             onLoginClick = {
-                // TODO: Lógica de Firebase
+             navController.navigate("dashboard_route")
             },
             onForgotPasswordClick = {
                 // TODO: Recuperar contraseña
