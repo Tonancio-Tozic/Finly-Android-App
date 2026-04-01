@@ -86,7 +86,7 @@ fun LoginView(navController: NavController) {
 
         LoginButtonsSection(
             onLoginClick = {
-                navController.navigate("chatAI_route")
+             navController.navigate("dashboard_route")
             },
             onForgotPasswordClick = {
                 // TODO: Recuperar contraseña
