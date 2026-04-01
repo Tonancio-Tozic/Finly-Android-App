@@ -14,6 +14,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.finly.ui.theme.FinlyTheme
+import com.example.finly.views.ChatBoxView
 import com.example.finly.views.LoginView
 import com.example.finly.views.RegisterView
 
@@ -48,6 +49,10 @@ fun AppNavigation() {
         composable("register_route") {
             RegisterView(navController = navController)
 
+        }
+
+        composable("chatAI_route") {
+            ChatBoxView(navController = navController)
         }
 
         composable("main_screen") {
