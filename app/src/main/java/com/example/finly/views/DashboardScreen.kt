@@ -30,19 +30,18 @@ import com.example.finly.ui.theme.*
 
 @Composable
 fun DashboardView(navController: NavController) {
-    val userName   = "Elizabeth"
+    val userName   = "Thomas S."
     val balance    = 6000.0
     val netBalance = 1230.0
     val ingresos   = 5000.0
     val gastos     = 3770.0
 
-    // Datos fijos para la dona
     val donutCategories = listOf(
-        DonutSlice("Comida",      1200.0, Color(0xFF85B7EB)),
-        DonutSlice("Transporte",   800.0, Color(0xFF0866FF)),
+        DonutSlice("Comida",         1200.0, Color(0xFF85B7EB)),
+        DonutSlice("Transporte",      800.0, Color(0xFF0866FF)),
         DonutSlice("Entretenimiento", 600.0, Color(0xFF08508F)),
-        DonutSlice("Servicios",    700.0, Color(0xFF042C53)),
-        DonutSlice("Otros",        470.0, Color(0xFF185FA5))
+        DonutSlice("Servicios",       700.0, Color(0xFF042C53)),
+        DonutSlice("Otros",           470.0, Color(0xFF185FA5))
     )
 
     var selectedTab by remember { mutableStateOf(0) }
@@ -60,11 +59,11 @@ fun DashboardView(navController: NavController) {
             modifier = Modifier
                 .fillMaxSize()
                 .background(FinlyTheme.gradients.mainBackground)
-                .padding(top = innerPadding.calculateTopPadding() + 32.dp)
+                .padding(innerPadding)
+                .padding(top = 48.dp)
                 .padding(horizontal = 20.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-
 
             // ── Título ────────────────────────────────────────
             Text(
@@ -83,13 +82,11 @@ fun DashboardView(navController: NavController) {
             // ── Card grande: Te quedan + Ingresos/Gastos ─────
             FinlyCard {
                 Column(modifier = Modifier.padding(20.dp)) {
-
                     Text(
                         text = "Te quedan",
                         style = TextStyle(fontSize = 14.sp, color = DarkOnSurfaceVariant)
                     )
                     Spacer(modifier = Modifier.height(6.dp))
-
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
                             text = "$${balance.toInt()}",
@@ -115,7 +112,6 @@ fun DashboardView(navController: NavController) {
                     HorizontalDivider(color = DarkOutline.copy(alpha = 0.3f))
                     Spacer(modifier = Modifier.height(20.dp))
 
-                    // Sub-cards Ingresos / Gastos
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -197,7 +193,7 @@ fun DashboardView(navController: NavController) {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // ── Card: Balance con barra ───────────────────────
+            // ── Card: Balance ─────────────────────────────────
             FinlyCard {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
@@ -277,7 +273,7 @@ fun DashboardView(navController: NavController) {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // ── Card: Gráfica dona ────────────────────────────
+            // ── Card: Dona ────────────────────────────────────
             FinlyCard {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
@@ -290,7 +286,6 @@ fun DashboardView(navController: NavController) {
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Dona
                         DonutChart(
                             slices = donutCategories,
                             modifier = Modifier.size(140.dp)
@@ -298,7 +293,6 @@ fun DashboardView(navController: NavController) {
 
                         Spacer(modifier = Modifier.width(20.dp))
 
-                        // Leyenda
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             donutCategories.forEach { slice ->
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -337,23 +331,23 @@ fun DashboardView(navController: NavController) {
     }
 }
 
-// ── Dona chart ────────────────────────────────────────────
+// ── Donut Chart ───────────────────────────────────────────
 data class DonutSlice(val label: String, val value: Double, val color: Color)
 
 @Composable
 fun DonutChart(slices: List<DonutSlice>, modifier: Modifier = Modifier) {
-    val total     = slices.sumOf { it.value }.toFloat()
-    val animPct   by animateFloatAsState(
+    val total   = slices.sumOf { it.value }.toFloat()
+    val animPct by animateFloatAsState(
         targetValue = 1f,
         animationSpec = tween(durationMillis = 900, easing = EaseOutCubic),
         label = "donut"
     )
 
     Canvas(modifier = modifier) {
-        val stroke    = size.minDimension * 0.18f
-        val diameter  = size.minDimension - stroke
-        val topLeft   = Offset((size.width - diameter) / 2f, (size.height - diameter) / 2f)
-        val arcSize   = Size(diameter, diameter)
+        val stroke     = size.minDimension * 0.18f
+        val diameter   = size.minDimension - stroke
+        val topLeft    = Offset((size.width - diameter) / 2f, (size.height - diameter) / 2f)
+        val arcSize    = Size(diameter, diameter)
         var startAngle = -90f
 
         slices.forEach { slice ->
@@ -361,7 +355,7 @@ fun DonutChart(slices: List<DonutSlice>, modifier: Modifier = Modifier) {
             drawArc(
                 color      = slice.color,
                 startAngle = startAngle,
-                sweepAngle = sweep - 2f, // gap entre segmentos
+                sweepAngle = sweep - 2f,
                 useCenter  = false,
                 topLeft    = topLeft,
                 size       = arcSize,
@@ -382,7 +376,7 @@ fun FinlyCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f)
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -406,10 +400,10 @@ fun FinlyBottomNavBar(selectedTab: Int, onTabSelected: (Int) -> Unit) {
     NavigationBar(
         modifier = Modifier
             .padding(horizontal = 16.dp)
-            .padding(bottom = 16.dp)
+            .padding(bottom = 24.dp)
             .clip(RoundedCornerShape(28.dp)),
-        containerColor = DarkSurfaceVariant,
-        tonalElevation = 8.dp
+        containerColor = DarkBackground,
+        tonalElevation = 0.dp
     ) {
         items.forEachIndexed { index, item ->
             val selected = selectedTab == index
