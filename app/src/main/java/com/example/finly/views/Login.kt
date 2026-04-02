@@ -86,7 +86,15 @@ fun LoginView(navController: NavController) {
 
         LoginButtonsSection(
             onLoginClick = {
-             navController.navigate("dashboard_route")
+                // Navegamos a la ruta correcta definida en MainActivity
+                try {
+                    navController.navigate("main_screen") {
+                        // Limpiamos el stack para que no se pueda volver al login con el botón atrás
+                        popUpTo("login_route") { inclusive = true }
+                    }
+                } catch (e: Exception) {
+                    println("Error de navegación: ${e.message}")
+                }
             },
             onForgotPasswordClick = {
                 // TODO: Recuperar contraseña
@@ -95,13 +103,10 @@ fun LoginView(navController: NavController) {
             modifier = Modifier.fillMaxWidth()
         )
 
-        // ESTE ES EL TRUCO: El weight(1f) ocupa todo el espacio sobrante
-        // y empuja el BottomLogin hacia el final de la pantalla.
         Spacer(modifier = Modifier.weight(1f))
 
         BottomLogin(
             onRegisterClick = {
-                // Evitamos crash por navegación rápida o errores de ruta
                 try {
                     navController.navigate("register_route")
                 } catch (e: Exception) {
@@ -236,7 +241,6 @@ fun LoginButtonsSection(
 
 @Composable
 fun BottomLogin(onRegisterClick: () -> Unit) {
-    // Ya no necesitamos una Column extra aquí, simplificamos:
     Text(
         text = "¿No tienes una cuenta? REGISTRATE",
         style = TextStyle(color = MaterialTheme.colorScheme.onBackground),

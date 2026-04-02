@@ -5,19 +5,23 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.finly.ui.theme.FinlyTheme
 import com.example.finly.views.ChatBoxView
+import com.example.finly.views.DashboardView
+import com.example.finly.views.EstadisticasView
 import com.example.finly.views.LoginView
 import com.example.finly.views.RegisterView
-import com.example.finly.views.DashboardView
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,11 +29,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             FinlyTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Box(modifier = Modifier.padding(innerPadding)) {
-                        AppNavigation()
-                    }
-                }
+                // Quitamos el Scaffold de aquí para que no estorbe con el de las pantallas
+                AppNavigation()
             }
         }
     }
@@ -49,17 +50,38 @@ fun AppNavigation() {
 
         composable("register_route") {
             RegisterView(navController = navController)
-
-        }
-
-        composable("dashboard_route") {
-            DashboardView(navController = navController)
         }
 
         composable("main_screen") {
-            // Placeholder
-            Box(modifier = Modifier.fillMaxSize()) {
-                androidx.compose.material3.Text("Pantalla Principal")
+            DashboardView(navController = navController)
+        }
+
+        composable("chatAI_route") {
+            ChatBoxView(navController = navController)
+        }
+
+        // Placeholders para evitar crash en rutas que aún no diseñas
+        composable("gastos_route") {
+            PlaceholderScreen("Pantalla de Gastos", navController)
+        }
+        
+        composable("stats_route") {
+            EstadisticasView(navController = navController)
+        }
+        
+        composable("datos_route") {
+            PlaceholderScreen("Pantalla de Datos", navController)
+        }
+    }
+}
+
+@Composable
+fun PlaceholderScreen(name: String, navController: NavController) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+        Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+            Text(text = name)
+            androidx.compose.material3.Button(onClick = { navController.popBackStack() }) {
+                Text("Volver")
             }
         }
     }

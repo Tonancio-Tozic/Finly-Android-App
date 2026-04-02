@@ -50,6 +50,7 @@ fun DashboardView(navController: NavController) {
         containerColor = Color.Transparent,
         bottomBar = {
             FinlyBottomNavBar(
+                navController = navController,
                 selectedTab = selectedTab,
                 onTabSelected = { selectedTab = it }
             )
@@ -385,16 +386,17 @@ fun FinlyCard(
 }
 
 // ── Bottom Nav ────────────────────────────────────────────
-data class FinlyNavItem(val label: String, val icon: ImageVector)
+data class FinlyNavItem(val label: String, val icon: ImageVector, val route: String)
 
 @Composable
-fun FinlyBottomNavBar(selectedTab: Int, onTabSelected: (Int) -> Unit) {
+fun FinlyBottomNavBar(navController: NavController, selectedTab: Int, onTabSelected: (Int) -> Unit) {
+
     val items = listOf(
-        FinlyNavItem("Principal",    Icons.Filled.Home),
-        FinlyNavItem("Gastos",       Icons.Filled.AttachMoney),
-        FinlyNavItem("Chat AI",      Icons.Filled.Chat),
-        FinlyNavItem("Estadísticas", Icons.Filled.BarChart),
-        FinlyNavItem("Datos",        Icons.Filled.Storage)
+        FinlyNavItem("Principal",    Icons.Filled.Home, "main_screen"),
+        FinlyNavItem("Gastos", Icons.Filled.AttachMoney, "gastos_route"),
+        FinlyNavItem("Chat AI", Icons.Filled.Chat, "chatAI_route"),
+        FinlyNavItem("Estadísticas", Icons.Filled.BarChart, "stats_route"),
+        FinlyNavItem("Datos", Icons.Filled.Storage, "datos_route")
     )
 
     NavigationBar(
@@ -409,7 +411,16 @@ fun FinlyBottomNavBar(selectedTab: Int, onTabSelected: (Int) -> Unit) {
             val selected = selectedTab == index
             NavigationBarItem(
                 selected = selected,
-                onClick  = { onTabSelected(index) },
+                onClick  = { 
+                    onTabSelected(index) 
+                    navController.navigate(item.route) {
+                        popUpTo(navController.graph.startDestinationId) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
                 icon = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         if (selected) {
