@@ -65,7 +65,7 @@ fun DatosView(navController: NavController) {
                 DatosItem(
                     titulo = "Ingresos",
                     descripcion = "Aquí puedes ver y agregar ingresos que has tenido",
-                    onClick = { navController.navigate("ingresos_route") }
+                    onClick = { navController.navigate("ingresosList_route") }
                 )
 
                 DatosItem(

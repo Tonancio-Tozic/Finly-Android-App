@@ -27,6 +27,7 @@ import com.example.finly.views.RegisterView
 import com.example.finly.views.GastosView
 import com.example.finly.views.SuscripcionesView
 import com.example.finly.views.RecordatoriosView
+import  com.example.finly.views.IngresosListView
 
 
 
@@ -97,6 +98,11 @@ fun AppNavigation() {
         composable("recordatorios_route") {
             RecordatoriosView(navController = navController)
         }
+
+        composable("ingresosList_route") {
+            IngresosListView(navController = navController)
+        }
+
     }
 }
 
