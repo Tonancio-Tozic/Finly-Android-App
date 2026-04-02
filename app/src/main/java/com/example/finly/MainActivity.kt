@@ -21,6 +21,7 @@ import com.example.finly.views.ChatBoxView
 import com.example.finly.views.DashboardView
 import com.example.finly.views.DatosView
 import com.example.finly.views.EstadisticasView
+import com.example.finly.views.IngresosView
 import com.example.finly.views.LoginView
 import com.example.finly.views.RegisterView
 
@@ -73,6 +74,11 @@ fun AppNavigation() {
         composable("datos_route") {
             DatosView(navController = navController)
         }
+
+        composable(route = "ingresos_route"){
+            IngresosView(navController = navController)
+        }
+
     }
 }
 
