@@ -19,6 +19,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.finly.ui.theme.FinlyTheme
 import com.example.finly.views.ChatBoxView
 import com.example.finly.views.DashboardView
+import com.example.finly.views.DatosView
 import com.example.finly.views.EstadisticasView
 import com.example.finly.views.LoginView
 import com.example.finly.views.RegisterView
@@ -70,7 +71,7 @@ fun AppNavigation() {
         }
         
         composable("datos_route") {
-            PlaceholderScreen("Pantalla de Datos", navController)
+            DatosView(navController = navController)
         }
     }
 }
