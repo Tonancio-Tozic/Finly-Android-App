@@ -83,7 +83,7 @@ fun DatosView(navController: NavController) {
                 DatosItem(
                     titulo = "Recordatorios",
                     descripcion = "Aquí puedes ver y agregar tus recordatorios",
-                    onClick = { /* TODO */ }
+                    onClick = {  navController.navigate("recordatorios_route" )  }
                 )
             }
         }
