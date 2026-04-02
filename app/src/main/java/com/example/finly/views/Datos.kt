@@ -77,7 +77,7 @@ fun DatosView(navController: NavController) {
                 DatosItem(
                     titulo = "Suscripciones",
                     descripcion = "Aquí puedes ver y agregar tus suscripciones",
-                    onClick = { /* TODO */ }
+                    onClick = { navController.navigate("suscripciones_route") }
                 )
 
                 DatosItem(

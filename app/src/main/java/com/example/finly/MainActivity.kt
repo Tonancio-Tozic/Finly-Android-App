@@ -25,6 +25,8 @@ import com.example.finly.views.IngresosView
 import com.example.finly.views.LoginView
 import com.example.finly.views.RegisterView
 import com.example.finly.views.GastosView
+import com.example.finly.views.SuscripcionesView
+
 
 
 
@@ -84,6 +86,10 @@ fun AppNavigation() {
 
         composable("gastos_route") {
             GastosView(navController = navController)
+        }
+
+        composable("suscripciones_route") {
+            SuscripcionesView(navController = navController)
         }
     }
 }
