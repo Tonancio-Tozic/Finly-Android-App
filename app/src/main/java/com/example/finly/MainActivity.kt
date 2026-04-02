@@ -24,6 +24,9 @@ import com.example.finly.views.EstadisticasView
 import com.example.finly.views.IngresosView
 import com.example.finly.views.LoginView
 import com.example.finly.views.RegisterView
+import com.example.finly.views.GastosView
+
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,19 +69,22 @@ fun AppNavigation() {
         composable("gastos_route") {
             PlaceholderScreen("Pantalla de Gastos", navController)
         }
-        
+
         composable("stats_route") {
             EstadisticasView(navController = navController)
         }
-        
+
         composable("datos_route") {
             DatosView(navController = navController)
         }
 
-        composable(route = "ingresos_route"){
+        composable(route = "ingresos_route") {
             IngresosView(navController = navController)
         }
 
+        composable("gastos_route") {
+            GastosView(navController = navController)
+        }
     }
 }
 
