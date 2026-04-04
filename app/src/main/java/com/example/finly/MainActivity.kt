@@ -30,6 +30,8 @@ import com.example.finly.views.RecordatoriosView
 import  com.example.finly.views.IngresosListView
 import com.example.finly.views.GastosListView
 import com.example.finly.views.RecordatoriosListView
+import com.example.finly.views.SuscripcionesListView
+
 
 
 
@@ -39,7 +41,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             FinlyTheme {
-                // Quitamos el Scaffold de aquí para que no estorbe con el de las pantallas
+
                 AppNavigation()
             }
         }
@@ -109,6 +111,11 @@ fun AppNavigation() {
 
         composable("recordatoriosList_route") {
             RecordatoriosListView(navController = navController)
+        }
+
+
+        composable("suscripcionesList_route") {
+            SuscripcionesListView(navController = navController)
         }
 
     }

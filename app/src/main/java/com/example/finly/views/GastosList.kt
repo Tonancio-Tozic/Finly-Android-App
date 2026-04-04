@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.finly.ui.theme.*
 
-// 1. Corregimos el nombre de la data class para que sea coherente
 data class Gasto(
     val monto: Double,
     val descripcion: String,
@@ -31,12 +30,7 @@ data class Gasto(
 @Composable
 fun GastosListView(navController: NavController) {
 
-    // 2. Usamos la clase Gasto (no Ingreso) y corregimos los parámetros
     val listaGastos = listOf(
-        Gasto(400.0, "Súper semanal", "Alimentación", "2026-04-02"),
-        Gasto(100.0, "Cine", "Entretenimiento", "2026-03-23"),
-        Gasto(400.0, "Súper semanal", "Alimentación", "2026-04-02"),
-        Gasto(100.0, "Cine", "Entretenimiento", "2026-03-23"),
         Gasto(400.0, "Súper semanal", "Alimentación", "2026-04-02"),
         Gasto(100.0, "Cine", "Entretenimiento", "2026-03-23"),
         Gasto(400.0, "Súper semanal", "Alimentación", "2026-04-02"),
@@ -72,11 +66,12 @@ fun GastosListView(navController: NavController) {
 
             Spacer(modifier = Modifier.height(24.dp))
 
+            // Usamos titleLarge del tema para el título
             Text(
                 text = "Tus Gastos de este mes",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                style = TextStyle(color = DarkOnBackground)
+                style = MaterialTheme.typography.titleLarge.copy(
+                    color = DarkOnBackground
+                )
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -97,7 +92,7 @@ fun GastosListView(navController: NavController) {
                 navController.navigate("gastos_route")
             },
             modifier = Modifier
-                .align(Alignment.BottomEnd) // 3. Corregido: "Alignment" (tenías lignment)
+                .align(Alignment.BottomEnd)
                 .padding(bottom = 64.dp, end = 8.dp),
             shape = RoundedCornerShape(24.dp),
             elevation = ButtonDefaults.buttonElevation(8.dp),
@@ -113,10 +108,13 @@ fun GastosListView(navController: NavController) {
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
+            // Usamos labelLarge para el botón
             Text(
                 "AGREGAR",
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp
+                )
             )
         }
     }
@@ -139,22 +137,25 @@ fun GastosItem(gasto: Gasto) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Usamos headlineMedium para el monto
                 Text(
                     text = "$${gasto.monto.toInt()}",
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Bold,
-                    style = TextStyle(color = DarkOnBackground)
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        color = DarkOnBackground
+                    )
                 )
 
                 Surface(
                     color = DarkSurfaceVariant.copy(alpha = 0.3f),
                     shape = RoundedCornerShape(8.dp)
                 ) {
+                    // Usamos labelSmall para la categoría
                     Text(
                         text = gasto.categoria,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        fontSize = 11.sp,
-                        style = TextStyle(color = DarkOnSurfaceVariant)
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            color = DarkOnSurfaceVariant
+                        )
                     )
                 }
             }
@@ -165,16 +166,20 @@ fun GastosItem(gasto: Gasto) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
+                // Usamos bodyLarge para la descripción
                 Text(
                     text = gasto.descripcion,
-                    fontSize = 14.sp,
-                    style = TextStyle(color = DarkOnSurfaceVariant)
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        color = DarkOnSurfaceVariant
+                    )
                 )
                 
+                // Usamos labelSmall para la fecha
                 Text(
                     text = gasto.fecha,
-                    fontSize = 12.sp,
-                    style = TextStyle(color = DarkOnSurfaceVariant.copy(alpha = 0.7f))
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        color = DarkOnSurfaceVariant.copy(alpha = 0.7f)
+                    )
                 )
             }
         }
