@@ -57,7 +57,7 @@ fun IngresosListView(navController: NavController) {
         ) {
             Spacer(modifier = Modifier.height(48.dp))
 
-            // 🔙 Solo la flecha en la parte superior
+            // Solo la flecha en la parte superior
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Regresar",
@@ -71,7 +71,7 @@ fun IngresosListView(navController: NavController) {
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // 📝 Título
+            // Título
             Text(
                 text = "Tus Ingresos de este mes",
                 fontSize = 24.sp,
@@ -81,7 +81,7 @@ fun IngresosListView(navController: NavController) {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // 📋 LISTA
+            // LISTA
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -93,7 +93,7 @@ fun IngresosListView(navController: NavController) {
             }
         }
 
-        // 🔘 Botón AGREGAR con color más claro (DarkPrimary) para que resalte sobre las cards
+        // Botón AGREGAR con color más claro (DarkPrimary) para que resalte sobre las cards
         Button(
             onClick = {
                 navController.navigate("ingresos_route")
