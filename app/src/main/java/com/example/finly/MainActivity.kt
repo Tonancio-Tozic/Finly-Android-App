@@ -22,6 +22,16 @@ import com.example.finly.views.DashboardView
 import com.example.finly.views.EstadisticasView
 import com.example.finly.views.LoginView
 import com.example.finly.views.RegisterView
+import com.example.finly.views.DatosView
+import com.example.finly.views.GastosListView
+import com.example.finly.views.GastosView
+import com.example.finly.views.IngresosListView
+import com.example.finly.views.IngresosView
+import com.example.finly.views.RecordatoriosListView
+import com.example.finly.views.RecordatoriosView
+import com.example.finly.views.SuscripcionesListView
+import com.example.finly.views.SuscripcionesView
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,7 +72,7 @@ fun AppNavigation() {
 
         // Placeholders para evitar crash en rutas que aún no diseñas
         composable("gastos_route") {
-            PlaceholderScreen("Pantalla de Gastos", navController)
+            GastosView(navController = navController)
         }
         
         composable("stats_route") {
@@ -70,7 +80,35 @@ fun AppNavigation() {
         }
         
         composable("datos_route") {
-            PlaceholderScreen("Pantalla de Datos", navController)
+            DatosView(navController = navController)
+        }
+
+        composable("gastosList_route") {
+            GastosListView(navController = navController)
+        }
+
+        composable("ingresos_route") {
+            IngresosView(navController = navController)
+        }
+
+        composable("ingresosList_route") {
+            IngresosListView(navController = navController)
+        }
+
+        composable("suscripciones_route") {
+            SuscripcionesView(navController = navController)
+        }
+
+        composable("suscripcionesList_route") {
+            SuscripcionesListView(navController = navController)
+        }
+
+        composable("recordatorios_route") {
+            RecordatoriosView(navController = navController)
+        }
+
+        composable("recordatoriosList_route") {
+            RecordatoriosListView(navController = navController)
         }
     }
 }
