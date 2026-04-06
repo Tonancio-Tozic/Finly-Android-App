@@ -392,16 +392,17 @@ data class FinlyNavItem(val label: String, val icon: ImageVector, val route: Str
 fun FinlyBottomNavBar(navController: NavController, selectedTab: Int, onTabSelected: (Int) -> Unit) {
 
     val items = listOf(
-        FinlyNavItem("Principal",    Icons.Filled.Home, "main_screen"),
-        FinlyNavItem("Gastos", Icons.Filled.AttachMoney, "gastos_route"),
-        FinlyNavItem("Chat AI", Icons.Filled.Chat, "chatAI_route"),
-        FinlyNavItem("Estadísticas", Icons.Filled.BarChart, "stats_route"),
-        FinlyNavItem("Datos", Icons.Filled.Storage, "datos_route")
+        FinlyNavItem("Principal",    Icons.Filled.Home,        "main_screen"),
+        FinlyNavItem("Datos",        Icons.Filled.AttachMoney, "datos_route"),
+        FinlyNavItem("Tarjetas",     Icons.Filled.Person,      "tarjetas_route"),
+        FinlyNavItem("Chat AI",      Icons.Filled.Chat,        "chatAI_route"),
+        FinlyNavItem("Estadísticas", Icons.Filled.BarChart,    "stats_route"),
+        FinlyNavItem("Calculadora",  Icons.Filled.Calculate,   "calculadora_route")
     )
 
     NavigationBar(
         modifier = Modifier
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 8.dp)
             .padding(bottom = 24.dp)
             .clip(RoundedCornerShape(28.dp)),
         containerColor = DarkBackground,
@@ -411,8 +412,8 @@ fun FinlyBottomNavBar(navController: NavController, selectedTab: Int, onTabSelec
             val selected = selectedTab == index
             NavigationBarItem(
                 selected = selected,
-                onClick  = { 
-                    onTabSelected(index) 
+                onClick  = {
+                    onTabSelected(index)
                     navController.navigate(item.route) {
                         popUpTo(navController.graph.startDestinationId) {
                             saveState = true
@@ -440,7 +441,13 @@ fun FinlyBottomNavBar(navController: NavController, selectedTab: Int, onTabSelec
                     }
                 },
                 label = {
-                    Text(text = item.label, fontSize = 9.sp)
+                    Text(
+                        text = item.label,
+                        fontSize = 7.5.sp,
+                        maxLines = 1,
+                        softWrap = false,
+                        textAlign = TextAlign.Center
+                    )
                 },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor   = DarkPrimary,

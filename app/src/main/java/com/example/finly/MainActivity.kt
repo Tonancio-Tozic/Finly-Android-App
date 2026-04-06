@@ -19,21 +19,9 @@ import androidx.navigation.compose.rememberNavController
 import com.example.finly.ui.theme.FinlyTheme
 import com.example.finly.views.ChatBoxView
 import com.example.finly.views.DashboardView
-import com.example.finly.views.DatosView
 import com.example.finly.views.EstadisticasView
-import com.example.finly.views.IngresosView
 import com.example.finly.views.LoginView
 import com.example.finly.views.RegisterView
-import com.example.finly.views.GastosView
-import com.example.finly.views.SuscripcionesView
-import com.example.finly.views.RecordatoriosView
-import  com.example.finly.views.IngresosListView
-import com.example.finly.views.GastosListView
-import com.example.finly.views.RecordatoriosListView
-import com.example.finly.views.SuscripcionesListView
-
-
-
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,7 +29,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             FinlyTheme {
-
+                // Quitamos el Scaffold de aquí para que no estorbe con el de las pantallas
                 AppNavigation()
             }
         }
@@ -76,48 +64,14 @@ fun AppNavigation() {
         composable("gastos_route") {
             PlaceholderScreen("Pantalla de Gastos", navController)
         }
-
+        
         composable("stats_route") {
             EstadisticasView(navController = navController)
         }
-
+        
         composable("datos_route") {
-            DatosView(navController = navController)
+            PlaceholderScreen("Pantalla de Datos", navController)
         }
-
-        composable(route = "ingresos_route") {
-            IngresosView(navController = navController)
-        }
-
-        composable("gastos_route") {
-            GastosView(navController = navController)
-        }
-
-        composable("suscripciones_route") {
-            SuscripcionesView(navController = navController)
-        }
-
-        composable("recordatorios_route") {
-            RecordatoriosView(navController = navController)
-        }
-
-        composable("ingresosList_route") {
-            IngresosListView(navController = navController)
-        }
-
-        composable("gastosList_route") {
-            GastosListView(navController = navController)
-        }
-
-        composable("recordatoriosList_route") {
-            RecordatoriosListView(navController = navController)
-        }
-
-
-        composable("suscripcionesList_route") {
-            SuscripcionesListView(navController = navController)
-        }
-
     }
 }
 
