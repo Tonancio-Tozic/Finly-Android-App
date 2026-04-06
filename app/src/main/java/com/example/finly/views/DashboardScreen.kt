@@ -394,7 +394,7 @@ fun FinlyBottomNavBar(navController: NavController, selectedTab: Int, onTabSelec
     val items = listOf(
         FinlyNavItem("Principal",    Icons.Filled.Home,        "main_screen"),
         FinlyNavItem("Datos",        Icons.Filled.AttachMoney, "datos_route"),
-        FinlyNavItem("Tarjetas",     Icons.Filled.Person,      "tarjetas_route"),
+        FinlyNavItem("Tarjetas",     Icons.Filled.Person,      "tarjetasList_route"),
         FinlyNavItem("Chat AI",      Icons.Filled.Chat,        "chatAI_route"),
         FinlyNavItem("Estadísticas", Icons.Filled.BarChart,    "stats_route"),
         FinlyNavItem("Calculadora",  Icons.Filled.Calculate,   "calculadora_route")

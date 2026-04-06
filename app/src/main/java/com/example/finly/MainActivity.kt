@@ -31,6 +31,9 @@ import com.example.finly.views.RecordatoriosListView
 import com.example.finly.views.RecordatoriosView
 import com.example.finly.views.SuscripcionesListView
 import com.example.finly.views.SuscripcionesView
+import com.example.finly.views.TarjetasListView
+import com.example.finly.views.TarjetasView
+
 
 
 class MainActivity : ComponentActivity() {
@@ -109,6 +112,14 @@ fun AppNavigation() {
 
         composable("recordatoriosList_route") {
             RecordatoriosListView(navController = navController)
+        }
+
+        composable("tarjetasList_route") {
+            TarjetasListView(navController = navController)
+        }
+
+        composable("tarjetas_route") {
+            TarjetasView(navController = navController)
         }
     }
 }
