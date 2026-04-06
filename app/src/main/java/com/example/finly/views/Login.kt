@@ -33,21 +33,35 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.finly.components.AppOutlinedTextField
 import com.example.finly.ui.theme.AmazDooMFontFamily
 import com.example.finly.ui.theme.FinlyTheme
 import com.example.finly.ui.theme.OneSliceFontFamily
 import com.example.finly.utils.validatorutil.isValidEmail
+import com.example.finly.viewModels.LoginViewModel
 
 @Composable
-fun LoginView(navController: NavController) {
+fun LoginView(
+    navController: NavController, 
+    viewModel: LoginViewModel = viewModel() 
+) {
     var emailUsuario by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
-
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    var isLoading by remember { mutableStateOf(false) }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
+
+    val isLoading = viewModel.isLoading
+    val errorMessage = viewModel.errorMessage
+    val loginSuccess = viewModel.loginSuccess
+
+    LaunchedEffect(loginSuccess) {
+        if (loginSuccess) {
+            navController.navigate("main_screen") {
+                popUpTo("login_route") { inclusive = true }
+            }
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -56,7 +70,6 @@ fun LoginView(navController: NavController) {
             .padding(15.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Empujamos todo un poco hacia abajo para que no pegue arriba
         Spacer(modifier = Modifier.height(80.dp))
         
         LoginHeader()
@@ -73,6 +86,7 @@ fun LoginView(navController: NavController) {
         }
         Spacer(modifier = Modifier.height(16.dp))
 
+        // CAMPOS DE TEXTO
         LoginFormFields(
             emailUsuario = emailUsuario,
             onEmailChange = { emailUsuario = it },
@@ -82,23 +96,16 @@ fun LoginView(navController: NavController) {
             onPasswordVisibilityChange = { passwordVisible = it },
             modifier = Modifier.fillMaxWidth()
         )
+        
         Spacer(modifier = Modifier.height(16.dp))
 
         LoginButtonsSection(
             onLoginClick = {
-                // Navegamos a la ruta correcta definida en MainActivity
-                try {
-                    navController.navigate("main_screen") {
-                        // Limpiamos el stack para que no se pueda volver al login con el botón atrás
-                        popUpTo("login_route") { inclusive = true }
-                    }
-                } catch (e: Exception) {
-                    println("Error de navegación: ${e.message}")
+                if (emailUsuario.isNotBlank() && password.isNotBlank()) {
+                    viewModel.iniciarSesion(emailUsuario, password)
                 }
             },
-            onForgotPasswordClick = {
-                // TODO: Recuperar contraseña
-            },
+            onForgotPasswordClick = { /* TODO */ },
             isLoading = isLoading,
             modifier = Modifier.fillMaxWidth()
         )
@@ -107,36 +114,10 @@ fun LoginView(navController: NavController) {
 
         BottomLogin(
             onRegisterClick = {
-                try {
-                    navController.navigate("register_route")
-                } catch (e: Exception) {
-                    println("Error de navegación: ${e.message}")
-                }
+                navController.navigate("register_route")
             }
         )
     }
-}
-
-@Composable
-fun LoginHeader(modifier: Modifier = Modifier) {
-    Text(
-        text = "FINLY APP",
-        modifier = modifier.padding(2.dp),
-        fontSize = 70.sp,
-        fontFamily = AmazDooMFontFamily,
-        style = TextStyle(color = MaterialTheme.colorScheme.onBackground)
-    )
-}
-
-@Composable
-fun LoginTitle(title: String, modifier: Modifier = Modifier) {
-    Text(
-        text = title,
-        modifier = modifier.padding(2.dp),
-        fontSize = 35.sp,
-        fontFamily = OneSliceFontFamily,
-        style = TextStyle(color = MaterialTheme.colorScheme.onBackground)
-    )
 }
 
 @Composable
@@ -185,20 +166,37 @@ fun LoginFormFields(
             modifier = Modifier.fillMaxWidth(),
             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
-                val image = if (passwordVisible)
-                    Icons.Filled.VisibilityOff
-                else Icons.Filled.Visibility
-
+                val image = if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility
                 Icon(
                     imageVector = image,
                     contentDescription = if (passwordVisible) "Ocultar" else "Mostrar",
-                    modifier = Modifier.clickable {
-                        onPasswordVisibilityChange(!passwordVisible)
-                    }
+                    modifier = Modifier.clickable { onPasswordVisibilityChange(!passwordVisible) }
                 )
             }
         )
     }
+}
+
+@Composable
+fun LoginHeader(modifier: Modifier = Modifier) {
+    Text(
+        text = "FINLY APP",
+        modifier = modifier.padding(2.dp),
+        fontSize = 70.sp,
+        fontFamily = AmazDooMFontFamily,
+        style = TextStyle(color = MaterialTheme.colorScheme.onBackground)
+    )
+}
+
+@Composable
+fun LoginTitle(title: String, modifier: Modifier = Modifier) {
+    Text(
+        text = title,
+        modifier = modifier.padding(2.dp),
+        fontSize = 35.sp,
+        fontFamily = OneSliceFontFamily,
+        style = TextStyle(color = MaterialTheme.colorScheme.onBackground)
+    )
 }
 
 @Composable
@@ -230,10 +228,7 @@ fun LoginButtonsSection(
         Text(
             text = "¿Olvidaste tu contraseña?",
             style = TextStyle(color = MaterialTheme.colorScheme.onBackground),
-            modifier = Modifier.clickable(
-                onClick = onForgotPasswordClick,
-                enabled = !isLoading
-            ),
+            modifier = Modifier.clickable(onClick = onForgotPasswordClick),
             textAlign = TextAlign.Center
         )
     }
