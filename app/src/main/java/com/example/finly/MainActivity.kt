@@ -22,6 +22,7 @@ import com.example.finly.views.DashboardView
 import com.example.finly.views.EstadisticasView
 import com.example.finly.views.LoginView
 import com.example.finly.views.RegisterView
+import com.example.finly.views.CalculadoraView
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -64,14 +65,23 @@ fun AppNavigation() {
         composable("gastos_route") {
             PlaceholderScreen("Pantalla de Gastos", navController)
         }
-        
+
         composable("stats_route") {
             EstadisticasView(navController = navController)
         }
-        
+
         composable("datos_route") {
             PlaceholderScreen("Pantalla de Datos", navController)
         }
+
+        composable("tarjetas_route") {
+            PlaceholderScreen("Pantalla de Tarjetas", navController)
+        }
+
+        composable("calculadora_route") {
+            CalculadoraView(navController = navController)
+        }
+
     }
 }
 
