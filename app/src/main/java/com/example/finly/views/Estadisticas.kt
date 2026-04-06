@@ -2,8 +2,13 @@ package com.example.finly.views
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -14,19 +19,26 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.finly.components.FinlyCard
 import com.example.finly.ui.theme.*
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun EstadisticasView(navController: NavController) {
-    var selectedTab by remember { mutableStateOf(3) } // 3 es el índice de Estadísticas
+    var selectedTab by remember { mutableIntStateOf(3) }
+    val lazyListState = rememberLazyListState()
+    val configuration = LocalConfiguration.current
+    val screenWidth = configuration.screenWidthDp.dp
 
     Scaffold(
         topBar = {
@@ -59,34 +71,240 @@ fun EstadisticasView(navController: NavController) {
                 .background(FinlyTheme.gradients.mainBackground)
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
         ) {
             Spacer(modifier = Modifier.height(20.dp))
 
-            // ── Resumen de Ahorro ──────────────────────────────
-            SavingsSummaryCard()
+            Box(modifier = Modifier.padding(horizontal = 20.dp)) {
+                SavingsSummaryCard()
+            }
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // ── Gráfico de Barras Semanal ──────────────────────
+            Box(modifier = Modifier.padding(horizontal = 20.dp)) {
+                MonthlyEvolutionChart(
+                    data = listOf(2000f, 2500f, 2200f, 3000f, 3500f, 3200f, 4500f)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // ── Heatmap de Actividad Corregido ────────────────
             Text(
-                text = "Gastos de la Semana",
+                text = "Intensidad de Gastos (Mes)",
                 style = MaterialTheme.typography.titleMedium,
                 color = Color.White,
-                modifier = Modifier.padding(bottom = 16.dp)
+                modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp)
             )
-            
-            WeeklyBarChart(
-                data = listOf(450f, 900f, 1200f, 800f, 1500f, 600f, 300f),
-                days = listOf("Lun", "Mar", "Mie", "Jue", "Vie", "Sab", "Dom")
-            )
+            Box(modifier = Modifier.padding(horizontal = 20.dp)) {
+                ActivityHeatmap()
+            }
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // ── Comparativa Mensual ────────────────────────────
-            ComparisonCard()
+            Text(
+                text = "Análisis Detallado",
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.White,
+                modifier = Modifier
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 12.dp)
+            )
+
+            LazyRow(
+                state = lazyListState,
+                flingBehavior = rememberSnapFlingBehavior(lazyListState = lazyListState),
+                contentPadding = PaddingValues(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                item {
+                    Column(modifier = Modifier.width(screenWidth - 40.dp)) {
+                        Text("Semanal", color = DarkSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        WeeklyBarChart(
+                            data = listOf(450f, 900f, 1200f, 800f, 1500f, 600f, 300f),
+                            days = listOf("Lun", "Mar", "Mie", "Jue", "Vie", "Sab", "Dom")
+                        )
+                    }
+                }
+
+                item {
+                    Column(modifier = Modifier.width(screenWidth - 40.dp)) {
+                        Text("Mensual (6 meses)", color = DarkSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        WeeklyBarChart(
+                            data = listOf(8000f, 12000f, 9500f, 11000f, 13000f, 10500f),
+                            days = listOf("Ene", "Feb", "Mar", "Abr", "May", "Jun")
+                        )
+                    }
+                }
+
+                item {
+                    Column(modifier = Modifier.width(screenWidth - 40.dp)) {
+                        Text("Por Categoría", color = DarkSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        WeeklyBarChart(
+                            data = listOf(3000f, 1500f, 2000f, 1200f, 800f),
+                            days = listOf("Comida", "Ropa", "Ocio", "Gym", "Otros")
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Box(modifier = Modifier.padding(horizontal = 20.dp)) {
+                ComparisonCard()
+            }
             
-            Spacer(modifier = Modifier.height(100.dp)) // Espacio para el BottomBar
+            Spacer(modifier = Modifier.height(100.dp))
+        }
+    }
+}
+
+@Composable
+fun ActivityHeatmap() {
+    val activityData = remember {
+        listOf(
+            2, 0, 5, 8, 10, 0, 3, // Sem 1
+            1, 0, 0, 4, 2, 9, 1, // Sem 2
+            0, 3, 5, 2, 0, 7, 4, // Sem 3
+            2, 1, 0, 6, 3, 0, 0, // Sem 4
+            5, 8                 // Sem 5 (Incompleta)
+        )
+    }
+
+    FinlyCard {
+        Column(modifier = Modifier.padding(16.dp)) {
+            // Títulos de los días para que se entienda la cuadrícula
+            Row(modifier = Modifier.fillMaxWidth()) {
+                listOf("L", "M", "M", "J", "V", "S", "D").forEach { dia ->
+                    Text(
+                        text = dia,
+                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.Center,
+                        fontSize = 10.sp,
+                        color = DarkOnSurfaceVariant
+                    )
+                }
+            }
+            
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Cambiamos a Column externa para que cada chunk sea una FILA (Semana)
+            val chunks = activityData.chunked(7)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                chunks.forEach { week ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        week.forEach { intensity ->
+                            val color = when {
+                                intensity == 0 -> Color.White.copy(alpha = 0.05f)
+                                intensity <= 3 -> DarkPrimary.copy(alpha = 0.3f)
+                                intensity <= 6 -> DarkPrimary.copy(alpha = 0.6f)
+                                else -> DarkPrimary
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f) // Estira los cuadros proporcionalmente
+                                    .aspectRatio(1f) // Los hace cuadrados perfectos
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(color)
+                            )
+                        }
+                        // Si la última fila está incompleta, rellenamos con espacios para no romper el diseño
+                        if (week.size < 7) {
+                            repeat(7 - week.size) {
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+            }
+            
+            Spacer(modifier = Modifier.height(12.dp))
+            
+            // Leyenda
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Menos", fontSize = 10.sp, color = DarkOnSurfaceVariant)
+                Spacer(modifier = Modifier.width(4.dp))
+                listOf(0.05f, 0.3f, 0.6f, 1f).forEach { alpha ->
+                    Box(
+                        modifier = Modifier
+                            .size(10.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(DarkPrimary.copy(alpha = alpha))
+                    )
+                    Spacer(modifier = Modifier.width(2.dp))
+                }
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("Más", fontSize = 10.sp, color = DarkOnSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+fun MonthlyEvolutionChart(data: List<Float>) {
+    val maxVal = data.maxOrNull() ?: 1f
+    
+    FinlyCard {
+        Column(modifier = Modifier.padding(20.dp)) {
+            Text(
+                text = "Evolución de Saldo",
+                fontSize = 14.sp,
+                color = DarkOnSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(150.dp)
+            ) {
+                val width = size.width
+                val height = size.height
+                val spacing = width / (data.size - 1)
+                
+                val path = Path()
+                val fillPath = Path()
+                
+                data.forEachIndexed { index, value ->
+                    val x = index * spacing
+                    val y = height - (value / maxVal * height)
+                    
+                    if (index == 0) {
+                        path.moveTo(x, y)
+                        fillPath.moveTo(x, height)
+                        fillPath.lineTo(x, y)
+                    } else {
+                        path.lineTo(x, y)
+                        fillPath.lineTo(x, y)
+                    }
+                    
+                    if (index == data.size - 1) {
+                        fillPath.lineTo(x, height)
+                        fillPath.close()
+                    }
+                }
+                
+                drawPath(
+                    path = fillPath,
+                    color = DarkSecondary.copy(alpha = 0.2f)
+                )
+                
+                drawPath(
+                    path = path,
+                    color = Color.White,
+                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+                )
+            }
         }
     }
 }
@@ -144,27 +362,36 @@ fun WeeklyBarChart(data: List<Float>, days: List<String>) {
                     label = "barHeight"
                 )
 
+                val barColor = if (index % 2 == 0) DarkPrimary else DarkSecondary
+
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Bottom,
-                    modifier = Modifier.fillMaxHeight()
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .weight(1f) 
                 ) {
                     Box(
                         modifier = Modifier
-                            .width(30.dp)
-                            .fillMaxHeight(animatedHeight)
-                            .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(DarkPrimary, DarkSecondary)
-                                )
-                            )
-                    )
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        contentAlignment = Alignment.BottomCenter
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .width(24.dp)
+                                .fillMaxHeight(animatedHeight)
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(barColor)
+                        )
+                    }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = days[index],
-                        fontSize = 10.sp,
-                        color = DarkOnSurfaceVariant
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = DarkOnSurfaceVariant,
+                        maxLines = 1,
+                        textAlign = TextAlign.Center
                     )
                 }
             }
