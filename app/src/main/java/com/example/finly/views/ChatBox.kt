@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,11 +29,15 @@ import androidx.navigation.NavController
 import com.example.finly.ui.theme.FinlyTheme
 import com.example.finly.ui.theme.OneSliceFontFamily
 import com.example.finly.viewModels.ChatViewModel
+import com.example.finly.utils.SessionManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatBoxView(navController: NavController, chatViewModel: ChatViewModel = viewModel()) {
-    val userId = "usuario123"
+    // CORRECCIÓN: Inicializamos el sessionManager correctamente usando el contexto
+    val context = LocalContext.current
+    val sessionManager = remember { SessionManager(context) }
+    val userId = sessionManager.getUserId() ?: ""
 
     Scaffold(
         topBar = {
@@ -51,11 +56,11 @@ fun ChatBoxView(navController: NavController, chatViewModel: ChatViewModel = vie
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = Color.Transparent // Dejamos que se vea el degradado
+                    containerColor = Color.Transparent
                 )
             )
         },
-        containerColor = Color.Transparent // Para ver nuestro degradado de fondo
+        containerColor = Color.Transparent
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -91,7 +96,6 @@ fun EnhancedChatContent(sessionId: String, viewModel: ChatViewModel) {
             }
         }
 
-        // Área de entrada flotante "Estilo Cápsula"
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -145,7 +149,6 @@ fun EnhancedChatContent(sessionId: String, viewModel: ChatViewModel) {
 fun EnhancedChatBubble(texto: String, esUsuario: Boolean) {
     val alignment = if (esUsuario) Alignment.CenterEnd else Alignment.CenterStart
     
-    // Degradado para la burbuja del usuario (usando tus colores primarios)
     val userGradient = Brush.linearGradient(
         colors = listOf(Color(0xFF0866FF), Color(0xFF0046B3))
     )

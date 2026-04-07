@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -30,27 +29,45 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.finly.components.AppOutlinedTextField
 import com.example.finly.ui.theme.FinlyTheme
 import com.example.finly.utils.validatorutil.isValidEmail
+import com.example.finly.viewModels.RegisterViewModel
 
 @Composable
-fun RegisterView(navController: NavController) {
+fun RegisterView(
+    navController: NavController,
+    viewModel: RegisterViewModel = viewModel() // 1. Cambiado a RegisterViewModel
+) {
     var name by rememberSaveable { mutableStateOf("") }
+    var lastname by rememberSaveable { mutableStateOf("") }
     var emailUsuario by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var confirmPassword by rememberSaveable { mutableStateOf("") }
-    var edad by rememberSaveable { mutableStateOf("") }
-    var ingresoMensual by rememberSaveable { mutableStateOf("") }
-    var isLoading by remember { mutableStateOf(false) }
+    var fechaNacimiento by rememberSaveable { mutableStateOf("") }
+    var agent_ai by rememberSaveable { mutableStateOf("") }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
+
+    // 2. Observamos los estados del ViewModel
+    val isLoading = viewModel.isLoading
+    val errorMessage = viewModel.errorMessage
+    val registerSuccess = viewModel.registerSuccess
+
+    // 3. Reaccionamos al éxito del registro
+    LaunchedEffect(registerSuccess) {
+        if (registerSuccess) {
+            navController.navigate("login_route") {
+                popUpTo("register_route") { inclusive = true }
+            }
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -61,26 +78,33 @@ fun RegisterView(navController: NavController) {
         verticalArrangement = Arrangement.Center
     ) {
         RegisterTitle()
-        Spacer(modifier = Modifier.height(24.dp))
+        
+        errorMessage?.let {
+            Text(
+                text = it,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(vertical = 8.dp),
+                textAlign = TextAlign.Center
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         RegisterFields(
             name = name,
             onNameChange = { name = it },
+            lastname = lastname,
+            onLastnameChange = { lastname = it },
             emailUsuario = emailUsuario,
             onEmailChange = { emailUsuario = it },
             password = password,
             onPasswordChange = { password = it },
             confirmPassword = confirmPassword,
             onConfirmPasswordChange = { confirmPassword = it },
-            edad = edad,
-            // AQUÍ MANEJAMOS EL LÍMITE: Solo números y máximo 3 caracteres
-            onEdadChange = { newValue ->
-                if (newValue.all { it.isDigit() } && newValue.length <= 2) {
-                    edad = newValue
-                }
-            },
-            ingresoMensual = ingresoMensual,
-            onIngresoChange = { if (it.all { char -> char.isDigit() }) ingresoMensual = it },
+            fechaNacimiento = fechaNacimiento,
+            onfechaNacimientoChange = { fechaNacimiento = it },
+            agent_ai = agent_ai,
+            onAgent_aiChange = { agent_ai = it },
             passwordVisible = passwordVisible,
             onPasswordVisibilityChange = { passwordVisible = it },
             modifier = Modifier.fillMaxWidth()
@@ -90,7 +114,20 @@ fun RegisterView(navController: NavController) {
 
         RegisterButtonsSection(
             onRegisterClick = {
-                navController.navigate("login_route")
+                // 4. Llamamos a la función correcta con todos los datos
+                if (password == confirmPassword) {
+                    viewModel.registrarse(
+                        nombres = name,
+                        apellidos = lastname,
+                        correo = emailUsuario,
+                        fecha_nacimiento = fechaNacimiento,
+                        password = password,
+                        agent_id = agent_ai
+                    )
+                } else {
+                    // Validación local rápida
+                    viewModel.errorMessage = "Las contraseñas no coinciden"
+                }
             },
             onLoginClick = {
                 navController.navigate("login_route")
@@ -101,6 +138,7 @@ fun RegisterView(navController: NavController) {
     }
 }
 
+// ... resto de las funciones (RegisterTitle, RegisterFields, RegisterButtonsSection) se mantienen igual
 @Composable
 fun RegisterTitle() {
     Text(
@@ -116,16 +154,18 @@ fun RegisterTitle() {
 fun RegisterFields(
     name: String,
     onNameChange: (String) -> Unit,
+    lastname: String,
+    onLastnameChange: (String) -> Unit,
     emailUsuario: String,
     onEmailChange: (String) -> Unit,
     password: String,
     onPasswordChange: (String) -> Unit,
     confirmPassword: String,
     onConfirmPasswordChange: (String) -> Unit,
-    edad: String,
-    onEdadChange: (String) -> Unit,
-    ingresoMensual: String,
-    onIngresoChange: (String) -> Unit,
+    fechaNacimiento: String,
+    onfechaNacimientoChange: (String) -> Unit,
+    agent_ai: String,
+    onAgent_aiChange: (String) -> Unit,
     passwordVisible: Boolean,
     onPasswordVisibilityChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
@@ -143,7 +183,14 @@ fun RegisterFields(
         AppOutlinedTextField(
             value = name,
             onValueChange = onNameChange,
-            label = "Nombre completo",
+            label = "Nombre(s)",
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        AppOutlinedTextField(
+            value = lastname,
+            onValueChange = onLastnameChange,
+            label = "Apellidos",
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -161,18 +208,16 @@ fun RegisterFields(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             AppOutlinedTextField(
-                value = edad,
-                onValueChange = onEdadChange, // Pasamos la función limpia
-                label = "Edad",
+                value = fechaNacimiento,
+                onValueChange = onfechaNacimientoChange,
+                label = "Fecha de Nacimiento",
                 modifier = Modifier.weight(1f),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
             )
             AppOutlinedTextField(
-                value = ingresoMensual,
-                onValueChange = onIngresoChange,
-                label = "Ingreso mensual",
+                value = agent_ai,
+                onValueChange = onAgent_aiChange,
+                label = "Agent AI",
                 modifier = Modifier.weight(2f),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
             )
         }
 
