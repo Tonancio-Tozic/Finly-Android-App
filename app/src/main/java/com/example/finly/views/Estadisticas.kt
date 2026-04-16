@@ -26,7 +26,7 @@ import com.example.finly.ui.theme.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EstadisticasView(navController: NavController) {
-    var selectedTab by remember { mutableStateOf(3) } // 3 es el índice de Estadísticas
+    var selectedTab by remember { mutableStateOf(4) }
 
     Scaffold(
         topBar = {

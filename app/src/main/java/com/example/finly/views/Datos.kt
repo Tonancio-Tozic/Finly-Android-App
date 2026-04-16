@@ -22,7 +22,7 @@ import com.example.finly.ui.theme.*
 
 @Composable
 fun DatosView(navController: NavController) {
-    var selectedTab by remember { mutableIntStateOf(4) }
+    var selectedTab by remember { mutableIntStateOf(1) }
 
     Scaffold(
         bottomBar = {

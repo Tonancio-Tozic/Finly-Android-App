@@ -31,7 +31,7 @@ data class Tarjeta(
 @Composable
 fun TarjetasListView(navController: NavController) {
     // Estado para la pestaña seleccionada (usamos 4 para Datos/Ajustes)
-    var selectedTab by remember { mutableIntStateOf(4) }
+    var selectedTab by remember { mutableIntStateOf(2) }
 
     val tarjetas = listOf(
         Tarjeta(titular = "Thomas S.", nombreBanco = "Banco de México", numeroTarjeta = "**** **** **** 1234",
