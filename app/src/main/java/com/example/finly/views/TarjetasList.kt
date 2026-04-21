@@ -14,11 +14,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.finly.ui.theme.*
+import com.example.finly.utils.FrostyFreshFontFamily
 
 data class Tarjeta(
     val titular: String,
@@ -79,6 +81,7 @@ fun TarjetasListView(navController: NavController) {
                 // Título
                 Text(
                     text = "Mis Tarjetas",
+                    fontFamily = FrostyFreshFontFamily,
                     style = MaterialTheme.typography.titleLarge.copy(
                         color = DarkOnBackground
                     )
@@ -114,7 +117,7 @@ fun TarjetasListView(navController: NavController) {
             ) {
                 Icon(imageVector = Icons.Default.Add, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("AGREGAR", fontWeight = FontWeight.Bold)
+                Text("AGREGAR",fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -136,12 +139,14 @@ fun TarjetaItem(tarjeta: Tarjeta) {
             ) {
                 Text(
                     text = tarjeta.nombreBanco,
+                    fontFamily = FrostyFreshFontFamily,
                     style = MaterialTheme.typography.bodyLarge.copy(
                         color = DarkOnSurfaceVariant,
                         fontWeight = FontWeight.Bold
                     )
                 )
                 Text(
+                    fontFamily = FrostyFreshFontFamily,
                     text = tarjeta.tipo,
                     style = MaterialTheme.typography.bodyMedium.copy(
                         color = DarkPrimary,
@@ -153,6 +158,7 @@ fun TarjetaItem(tarjeta: Tarjeta) {
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
+                fontFamily = FrostyFreshFontFamily,
                 text = tarjeta.numeroTarjeta,
                 style = MaterialTheme.typography.headlineMedium.copy(
                     color = DarkOnBackground,

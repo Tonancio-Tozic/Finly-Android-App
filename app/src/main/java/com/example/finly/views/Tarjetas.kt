@@ -38,6 +38,7 @@ import androidx.navigation.NavController
 import com.example.finly.components.AppOutlinedTextField
 import com.example.finly.ui.theme.DarkOnBackground
 import com.example.finly.ui.theme.FinlyTheme
+import com.example.finly.utils.FrostyFreshFontFamily
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -88,6 +89,7 @@ fun TarjetasView (navController: NavController) {
 
             Text(
                 text = "Registrar Tarjeta",
+                fontFamily = FrostyFreshFontFamily,
                 fontSize = 28.sp,
                 style = TextStyle(color = MaterialTheme.colorScheme.onBackground)
             )

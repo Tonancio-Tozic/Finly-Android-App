@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.finly.ui.theme.*
+import com.example.finly.utils.FrostyFreshFontFamily
 
 
 // 1. Definición de la data class
@@ -73,6 +74,7 @@ fun RecordatoriosListView(navController: NavController) {
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
+                fontFamily = FrostyFreshFontFamily,
                 text = "Tus Recordatorios",
                 style = MaterialTheme.typography.titleLarge.copy(
                     color = DarkOnBackground
@@ -142,6 +144,7 @@ fun RecordatoriosItem(recordatorio: Recordatorio) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
+                    fontFamily = FrostyFreshFontFamily,
                     text = recordatorio.titulo,
                     style = MaterialTheme.typography.headlineSmall.copy(
                         color = DarkOnBackground,
@@ -154,6 +157,7 @@ fun RecordatoriosItem(recordatorio: Recordatorio) {
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
+                        fontFamily = FrostyFreshFontFamily,
                         text = recordatorio.tipo,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         style = MaterialTheme.typography.labelSmall.copy(
@@ -166,6 +170,7 @@ fun RecordatoriosItem(recordatorio: Recordatorio) {
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
+                fontFamily = FrostyFreshFontFamily,
                 text = "Vence el: ${recordatorio.fecha}",
                 style = MaterialTheme.typography.bodyMedium.copy(
                     color = DarkOnSurfaceVariant.copy(alpha = 0.7f)

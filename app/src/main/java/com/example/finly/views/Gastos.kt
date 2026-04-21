@@ -19,6 +19,7 @@ import androidx.navigation.NavController
 import com.example.finly.components.AppOutlinedTextField
 import com.example.finly.ui.theme.DarkOnBackground
 import com.example.finly.ui.theme.FinlyTheme
+import com.example.finly.utils.FrostyFreshFontFamily
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -95,6 +96,7 @@ fun GastosView(navController: NavController){
             Spacer(modifier = Modifier.height(80.dp))
 
             Text(
+                fontFamily = FrostyFreshFontFamily,
                 text = "Registrar Gasto",
                 fontSize = 28.sp,
                 style = TextStyle(color = MaterialTheme.colorScheme.onBackground)
@@ -105,6 +107,7 @@ fun GastosView(navController: NavController){
             // Mensaje de error
             errorMessage?.let {
                 Text(
+                    fontFamily = FrostyFreshFontFamily,
                     text = it,
                     color = MaterialTheme.colorScheme.error
                 )

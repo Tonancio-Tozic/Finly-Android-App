@@ -27,20 +27,22 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.finly.ui.theme.FinlyTheme
 import com.example.finly.ui.theme.OneSliceFontFamily
+import com.example.finly.utils.FrostyFreshFontFamily
 import com.example.finly.viewModels.ChatViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatBoxView(navController: NavController, chatViewModel: ChatViewModel = viewModel()) {
     val userId = "usuario123"
+    val fuente = FrostyFreshFontFamily
 
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        "FINLY AI",
-                        fontFamily = OneSliceFontFamily,
+                        "Asistente Katia",
+                        fontFamily = fuente,
                         fontSize = 24.sp,
                         color = Color.White
                     )
@@ -144,6 +146,7 @@ fun EnhancedChatContent(sessionId: String, viewModel: ChatViewModel) {
 @Composable
 fun EnhancedChatBubble(texto: String, esUsuario: Boolean) {
     val alignment = if (esUsuario) Alignment.CenterEnd else Alignment.CenterStart
+    val fuente = FrostyFreshFontFamily
     
     // Degradado para la burbuja del usuario (usando tus colores primarios)
     val userGradient = Brush.linearGradient(
@@ -178,6 +181,7 @@ fun EnhancedChatBubble(texto: String, esUsuario: Boolean) {
                     .padding(14.dp)
             ) {
                 Text(
+                    fontFamily = fuente,
                     text = texto,
                     color = Color.White,
                     style = MaterialTheme.typography.bodyLarge.copy(
@@ -188,6 +192,7 @@ fun EnhancedChatBubble(texto: String, esUsuario: Boolean) {
             }
             
             Text(
+                fontFamily = fuente,
                 text = if (esUsuario) "Tú" else "Finly AI",
                 fontSize = 10.sp,
                 color = Color.White.copy(alpha = 0.5f),

@@ -19,10 +19,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.finly.ui.theme.*
+import com.example.finly.utils.FrostyFreshFontFamily
 
 @Composable
 fun DatosView(navController: NavController) {
     var selectedTab by remember { mutableIntStateOf(1) }
+    val fuente = FrostyFreshFontFamily
 
     Scaffold(
         bottomBar = {
@@ -45,8 +47,10 @@ fun DatosView(navController: NavController) {
 
             // 📝 Título
             Text(
+                fontFamily = fuente,
                 text = "Registra tus datos",
                 style = TextStyle(
+                    fontFamily = fuente,
                     fontSize = 28.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = DarkOnBackground
@@ -96,6 +100,7 @@ fun DatosItem(
     descripcion: String,
     onClick: () -> Unit // 1. Agregamos el parámetro de acción
 ) {
+    val fuente = FrostyFreshFontFamily
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -113,6 +118,7 @@ fun DatosItem(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
+                    fontFamily = fuente,
                     text = titulo,
                     style = TextStyle(
                         fontSize = 20.sp,
@@ -124,6 +130,7 @@ fun DatosItem(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
+                    fontFamily = fuente,
                     text = descripcion,
                     style = TextStyle(
                         fontSize = 14.sp,

@@ -39,6 +39,7 @@ import androidx.navigation.NavController
 import com.example.finly.components.AppOutlinedTextField
 import com.example.finly.ui.theme.DarkOnBackground
 import com.example.finly.ui.theme.FinlyTheme
+import com.example.finly.utils.FrostyFreshFontFamily
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -114,6 +115,7 @@ fun RecordatoriosView(navController: NavController) {
             Spacer(modifier = Modifier.height(80.dp))
 
             Text(
+                fontFamily = FrostyFreshFontFamily,
                 text = "Registrar Recordatorio",
                 fontSize = 28.sp,
                 style = TextStyle(color = MaterialTheme.colorScheme.onBackground)

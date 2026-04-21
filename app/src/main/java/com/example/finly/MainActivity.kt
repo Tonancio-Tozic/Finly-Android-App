@@ -74,6 +74,7 @@ fun AppNavigation() {
 
 @Composable
 fun PlaceholderScreen(name: String, navController: NavController) {
+
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(text = name)

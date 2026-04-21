@@ -19,6 +19,7 @@ import androidx.navigation.NavController
 import com.example.finly.components.AppOutlinedTextField
 import com.example.finly.ui.theme.DarkOnBackground
 import com.example.finly.ui.theme.FinlyTheme
+import com.example.finly.utils.FrostyFreshFontFamily
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -92,6 +93,7 @@ fun IngresosView(navController: NavController) {
             Spacer(modifier = Modifier.height(80.dp))
 
             Text(
+                fontFamily = FrostyFreshFontFamily,
                 text = "Registrar Ingreso",
                 fontSize = 28.sp,
                 style = TextStyle(color = MaterialTheme.colorScheme.onBackground)

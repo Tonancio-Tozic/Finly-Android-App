@@ -40,6 +40,7 @@ import com.example.finly.ui.theme.DarkPrimary
 import com.example.finly.ui.theme.DarkPrimaryContainer
 import com.example.finly.ui.theme.DarkSurfaceVariant
 import com.example.finly.ui.theme.FinlyTheme
+import com.example.finly.utils.FrostyFreshFontFamily
 
 
 // 1. Corregimos el nombre de la data class para que sea coherente
@@ -96,6 +97,7 @@ fun SuscripcionesListView (navController: NavController) {
             Text(
                 text = "Tus Suscripciones",
                 fontSize = 24.sp,
+                fontFamily = FrostyFreshFontFamily,
                 fontWeight = FontWeight.Bold,
                 style = TextStyle(color = DarkOnBackground)
             )
@@ -137,7 +139,8 @@ fun SuscripcionesListView (navController: NavController) {
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                "AGREGAR",
+                fontFamily = FrostyFreshFontFamily,
+                text = "AGREGAR",
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp
             )
@@ -165,6 +168,7 @@ fun SuscripcionesItem(suscripciones: Suscripciones) {
             ) {
                 Text(
                     text = "$${suscripciones.monto.toInt()}",
+                    fontFamily = FrostyFreshFontFamily,
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
                     style = TextStyle(color = DarkOnBackground)
@@ -172,6 +176,7 @@ fun SuscripcionesItem(suscripciones: Suscripciones) {
 
                 Text(
                     text = suscripciones.fechaCobro,
+                    fontFamily = FrostyFreshFontFamily,
                     fontSize = 12.sp,
                     style = TextStyle(color = DarkOnSurfaceVariant)
                 )
@@ -181,12 +186,14 @@ fun SuscripcionesItem(suscripciones: Suscripciones) {
 
             Text(
                 text = suscripciones.nombre,
+                fontFamily = FrostyFreshFontFamily,
                 fontSize = 14.sp,
                 style = TextStyle(color = DarkOnSurfaceVariant)
             )
 
              Text(
                  text = suscripciones.frecuencia,
+                 fontFamily = FrostyFreshFontFamily,
                  fontSize = 14.sp,
                  style = TextStyle(color = DarkOnSurfaceVariant)
              )

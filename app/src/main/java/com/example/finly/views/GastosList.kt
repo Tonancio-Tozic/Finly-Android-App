@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.finly.ui.theme.*
+import com.example.finly.utils.FrostyFreshFontFamily
 
 data class Gasto(
     val monto: Double,
@@ -68,6 +69,7 @@ fun GastosListView(navController: NavController) {
 
             // Usamos titleLarge del tema para el título
             Text(
+                fontFamily = FrostyFreshFontFamily,
                 text = "Tus Gastos de este mes",
                 style = MaterialTheme.typography.titleLarge.copy(
                     color = DarkOnBackground
@@ -139,6 +141,7 @@ fun GastosItem(gasto: Gasto) {
             ) {
                 // Usamos headlineMedium para el monto
                 Text(
+                    fontFamily = FrostyFreshFontFamily,
                     text = "$${gasto.monto.toInt()}",
                     style = MaterialTheme.typography.headlineMedium.copy(
                         color = DarkOnBackground
@@ -151,6 +154,7 @@ fun GastosItem(gasto: Gasto) {
                 ) {
                     // Usamos labelSmall para la categoría
                     Text(
+                        fontFamily = FrostyFreshFontFamily,
                         text = gasto.categoria,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         style = MaterialTheme.typography.labelSmall.copy(
@@ -168,6 +172,7 @@ fun GastosItem(gasto: Gasto) {
             ) {
                 // Usamos bodyLarge para la descripción
                 Text(
+                    fontFamily = FrostyFreshFontFamily,
                     text = gasto.descripcion,
                     style = MaterialTheme.typography.bodyLarge.copy(
                         color = DarkOnSurfaceVariant
@@ -176,6 +181,7 @@ fun GastosItem(gasto: Gasto) {
                 
                 // Usamos labelSmall para la fecha
                 Text(
+                    fontFamily = FrostyFreshFontFamily,
                     text = gasto.fecha,
                     style = MaterialTheme.typography.labelSmall.copy(
                         color = DarkOnSurfaceVariant.copy(alpha = 0.7f)

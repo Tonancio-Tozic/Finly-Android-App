@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.finly.ui.theme.*
+import com.example.finly.utils.FrostyFreshFontFamily
 
 data class Ingreso(
     val monto: Double,
@@ -73,6 +74,7 @@ fun IngresosListView(navController: NavController) {
 
             // Título
             Text(
+                fontFamily = FrostyFreshFontFamily,
                 text = "Tus Ingresos de este mes",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
@@ -116,6 +118,7 @@ fun IngresosListView(navController: NavController) {
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
+
                 "AGREGAR",
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp
@@ -141,6 +144,7 @@ fun IngresoItem(ingreso: Ingreso) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
+                    fontFamily = FrostyFreshFontFamily,
                     text = "$${ingreso.monto.toInt()}",
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
@@ -148,6 +152,7 @@ fun IngresoItem(ingreso: Ingreso) {
                 )
 
                 Text(
+                    fontFamily = FrostyFreshFontFamily,
                     text = ingreso.fecha,
                     fontSize = 12.sp,
                     style = TextStyle(color = DarkOnSurfaceVariant)
@@ -157,6 +162,7 @@ fun IngresoItem(ingreso: Ingreso) {
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
+                fontFamily = FrostyFreshFontFamily,
                 text = ingreso.descripcion,
                 fontSize = 14.sp,
                 style = TextStyle(color = DarkOnSurfaceVariant)

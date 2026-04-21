@@ -38,6 +38,7 @@ import com.example.finly.components.AppOutlinedTextField
 import com.example.finly.ui.theme.AmazDooMFontFamily
 import com.example.finly.ui.theme.FinlyTheme
 import com.example.finly.ui.theme.OneSliceFontFamily
+import com.example.finly.utils.FrostyFreshFontFamily
 import com.example.finly.utils.validatorutil.isValidEmail
 
 @Composable
@@ -123,7 +124,7 @@ fun LoginHeader(modifier: Modifier = Modifier) {
         text = "FINLY APP",
         modifier = modifier.padding(2.dp),
         fontSize = 70.sp,
-        fontFamily = AmazDooMFontFamily,
+        fontFamily = FrostyFreshFontFamily,
         style = TextStyle(color = MaterialTheme.colorScheme.onBackground)
     )
 }
@@ -134,7 +135,7 @@ fun LoginTitle(title: String, modifier: Modifier = Modifier) {
         text = title,
         modifier = modifier.padding(2.dp),
         fontSize = 35.sp,
-        fontFamily = OneSliceFontFamily,
+        fontFamily = FrostyFreshFontFamily,
         style = TextStyle(color = MaterialTheme.colorScheme.onBackground)
     )
 }
@@ -228,6 +229,7 @@ fun LoginButtonsSection(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
+            fontFamily = FrostyFreshFontFamily,
             text = "¿Olvidaste tu contraseña?",
             style = TextStyle(color = MaterialTheme.colorScheme.onBackground),
             modifier = Modifier.clickable(
@@ -242,6 +244,7 @@ fun LoginButtonsSection(
 @Composable
 fun BottomLogin(onRegisterClick: () -> Unit) {
     Text(
+        fontFamily = FrostyFreshFontFamily,
         text = "¿No tienes una cuenta? REGISTRATE",
         style = TextStyle(color = MaterialTheme.colorScheme.onBackground),
         modifier = Modifier

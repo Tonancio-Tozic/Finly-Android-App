@@ -7,4 +7,6 @@ import com.example.finly.R
 
 val AmazDooMFontFamily = FontFamily(Font(R.font.amaz_doom_right, FontWeight.Normal))
 
-val OneSliceFontFamily = FontFamily(Font(R.font.one_slice))
+val OneSliceFontFamily = FontFamily(Font(R.font.frosty_fresh))
+
+val FrostyFreshFontFamily = FontFamily(Font(R.font.caldstone_semibold))

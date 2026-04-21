@@ -22,19 +22,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.finly.ui.theme.*
+import com.example.finly.utils.FrostyFreshFontFamily
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EstadisticasView(navController: NavController) {
     var selectedTab by remember { mutableStateOf(4) }
-
+    val fuente = FrostyFreshFontFamily
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
                     Text(
                         "ESTADÍSTICAS",
-                        fontFamily = OneSliceFontFamily,
+                        fontFamily = fuente,
                         fontSize = 24.sp,
                         color = Color.White
                     )
@@ -70,6 +71,7 @@ fun EstadisticasView(navController: NavController) {
 
             // ── Gráfico de Barras Semanal ──────────────────────
             Text(
+                fontFamily = fuente,
                 text = "Gastos de la Semana",
                 style = MaterialTheme.typography.titleMedium,
                 color = Color.White,
@@ -93,6 +95,7 @@ fun EstadisticasView(navController: NavController) {
 
 @Composable
 fun SavingsSummaryCard() {
+    val fuente = FrostyFreshFontFamily
     FinlyCard {
         Row(
             modifier = Modifier
@@ -102,11 +105,14 @@ fun SavingsSummaryCard() {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
+                    fontFamily = FrostyFreshFontFamily
+                    ,
                     text = "Ahorro total este mes",
                     fontSize = 14.sp,
                     color = DarkOnSurfaceVariant
                 )
                 Text(
+                    fontFamily = FrostyFreshFontFamily,
                     text = "$2,450.00",
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
@@ -162,6 +168,7 @@ fun WeeklyBarChart(data: List<Float>, days: List<String>) {
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
+                        fontFamily = FrostyFreshFontFamily,
                         text = days[index],
                         fontSize = 10.sp,
                         color = DarkOnSurfaceVariant
@@ -177,6 +184,7 @@ fun ComparisonCard() {
     FinlyCard {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
+                fontFamily = FrostyFreshFontFamily,
                 text = "Meta vs Realidad",
                 fontSize = 14.sp,
                 color = DarkOnSurfaceVariant

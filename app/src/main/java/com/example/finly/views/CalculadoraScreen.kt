@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -24,11 +25,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.finly.ui.theme.*
+import com.example.finly.utils.FrostyFreshFontFamily
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CalculadoraView(navController: NavController) {
 
+    val fuente = FrostyFreshFontFamily
     var selectedTab by remember { mutableStateOf(5) }
 
     Scaffold(
@@ -37,8 +40,8 @@ fun CalculadoraView(navController: NavController) {
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "CALCULADORA",
-                        fontFamily = OneSliceFontFamily,
+                        text = "Calculadora",
+                        fontFamily = fuente,
                         fontSize = 22.sp,
                         color = DarkOnBackground
                     )
@@ -93,6 +96,7 @@ fun CalculadoraView(navController: NavController) {
 // ─────────────────────────────────────────────────────────
 @Composable
 fun InteresesPagoParcialCard() {
+    val fuente = FrostyFreshFontFamily
 
     var pagoSinIntereses  by remember { mutableStateOf("") }
     var pagoRealizado     by remember { mutableStateOf("") }
@@ -115,6 +119,7 @@ fun InteresesPagoParcialCard() {
                     Text(
                         text = "Intereses por pago parcial",
                         style = TextStyle(
+                            fontFamily = fuente,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             color = DarkOnBackground
@@ -123,6 +128,7 @@ fun InteresesPagoParcialCard() {
                     Text(
                         text = "¿Cuánto pagarás por no cubrir tu deuda?",
                         style = TextStyle(
+                            fontFamily = fuente,
                             fontSize = 11.sp,
                             color = DarkOnSurfaceVariant
                         )
@@ -201,6 +207,7 @@ fun InteresesPagoParcialCard() {
                     Text(
                         text = "Pagarás intereses este mes",
                         style = TextStyle(
+                            fontFamily = fuente,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFFFF4757)
@@ -221,6 +228,7 @@ fun InteresesPagoParcialCard() {
                 // Barra visual
                 val ratio = (r.saldoNoPagado / r.nuevoSaldo).toFloat().coerceIn(0f, 1f)
                 Text(
+                    fontFamily = fuente,
                     text = "Deuda original vs Intereses",
                     style = TextStyle(fontSize = 11.sp, color = DarkOnSurfaceVariant)
                 )
@@ -263,6 +271,8 @@ fun InteresesPagoParcialCard() {
 @Composable
 fun PenalizacionTarjetaCard() {
 
+    val fuente = FrostyFreshFontFamily
+
     var cat               by remember { mutableStateOf("") }
     var anualidad         by remember { mutableStateOf("") }
     var tasaMensual       by remember { mutableStateOf("") }
@@ -284,6 +294,7 @@ fun PenalizacionTarjetaCard() {
                 Spacer(modifier = Modifier.width(8.dp))
                 Column {
                     Text(
+                        fontFamily = fuente,
                         text = "¿Conviene esta tarjeta?",
                         style = TextStyle(
                             fontSize = 16.sp,
@@ -293,6 +304,7 @@ fun PenalizacionTarjetaCard() {
                     )
                     Text(
                         text = "Analiza el costo real antes de adquirirla",
+                        fontFamily = fuente,
                         style = TextStyle(
                             fontSize = 11.sp,
                             color = DarkOnSurfaceVariant
@@ -386,6 +398,7 @@ fun PenalizacionTarjetaCard() {
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
+                        fontFamily = fuente,
                         text = veredictoTexto,
                         style = TextStyle(
                             fontSize = 15.sp,
@@ -458,9 +471,10 @@ fun CalcButton(texto: String, onClick: () -> Unit) {
             contentColor   = DarkOnBackground
         )
     ) {
+        val fuente = FrostyFreshFontFamily
         Text(
             text = texto,
-            fontFamily = OneSliceFontFamily,
+            fontFamily = fuente,
             fontSize = 13.sp
         )
     }
@@ -468,17 +482,20 @@ fun CalcButton(texto: String, onClick: () -> Unit) {
 
 @Composable
 fun ResultRow(label: String, valor: String, color: Color) {
+    val fuente = FrostyFreshFontFamily
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
+            fontFamily = fuente,
             text = label,
             style = TextStyle(fontSize = 13.sp, color = DarkOnSurfaceVariant),
             modifier = Modifier.weight(1f)
         )
         Text(
+            fontFamily = fuente,
             text = valor,
             style = TextStyle(
                 fontSize = 16.sp,
@@ -491,6 +508,7 @@ fun ResultRow(label: String, valor: String, color: Color) {
 
 @Composable
 fun LegendItem(label: String, color: Color) {
+    val fuente = FrostyFreshFontFamily
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier
@@ -500,6 +518,7 @@ fun LegendItem(label: String, color: Color) {
         )
         Spacer(modifier = Modifier.width(4.dp))
         Text(
+            fontFamily = fuente,
             text = label,
             style = TextStyle(fontSize = 10.sp, color = DarkOnSurfaceVariant)
         )

@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.finly.components.AppOutlinedTextField
 import com.example.finly.ui.theme.FinlyTheme
+import com.example.finly.utils.FrostyFreshFontFamily
 import com.example.finly.utils.validatorutil.isValidEmail
 
 @Composable
@@ -108,6 +109,7 @@ fun RegisterTitle() {
         fontSize = 28.sp,
         style = MaterialTheme.typography.titleLarge,
         color = MaterialTheme.colorScheme.onBackground,
+        fontFamily = FrostyFreshFontFamily,
         textAlign = TextAlign.Center
     )
 }
@@ -230,6 +232,7 @@ fun RegisterButtonsSection(
 
         Text(
             text = "¿Ya tienes una cuenta? INICIA SESIÓN AQUÍ",
+            fontFamily = FrostyFreshFontFamily,
             style = TextStyle(color = MaterialTheme.colorScheme.onBackground),
             modifier = Modifier.clickable(onClick = onLoginClick),
             textAlign = TextAlign.Center

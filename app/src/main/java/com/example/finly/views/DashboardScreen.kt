@@ -27,9 +27,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.finly.ui.theme.*
+import com.example.finly.utils.FrostyFreshFontFamily
 
 @Composable
 fun DashboardView(navController: NavController) {
+    val fuente = FrostyFreshFontFamily
+
     val userName   = "Thomas S."
     val balance    = 6000.0
     val netBalance = 1230.0
@@ -72,7 +75,7 @@ fun DashboardView(navController: NavController) {
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
                 style = TextStyle(
-                    fontFamily = OneSliceFontFamily,
+                    fontFamily = fuente,
                     fontSize = 28.sp,
                     color = DarkOnBackground
                 )
@@ -84,12 +87,14 @@ fun DashboardView(navController: NavController) {
             FinlyCard {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
+                        fontFamily = fuente,
                         text = "Te quedan",
                         style = TextStyle(fontSize = 14.sp, color = DarkOnSurfaceVariant)
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
+                            fontFamily = fuente,
                             text = "$${balance.toInt()}",
                             style = TextStyle(
                                 fontSize = 48.sp,
@@ -99,6 +104,7 @@ fun DashboardView(navController: NavController) {
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
+                            fontFamily = fuente,
                             text = "MXN",
                             modifier = Modifier.padding(bottom = 10.dp),
                             style = TextStyle(
@@ -134,6 +140,7 @@ fun DashboardView(navController: NavController) {
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
+                                    fontFamily = fuente,
                                     text = "INGRESOS",
                                     style = TextStyle(
                                         fontSize = 10.sp,
@@ -144,6 +151,7 @@ fun DashboardView(navController: NavController) {
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
+                                fontFamily = fuente,
                                 text = "$${ingresos.toInt()}",
                                 style = TextStyle(
                                     fontSize = 22.sp,
@@ -170,6 +178,7 @@ fun DashboardView(navController: NavController) {
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
+                                    fontFamily = fuente,
                                     text = "GASTOS",
                                     style = TextStyle(
                                         fontSize = 10.sp,
@@ -180,6 +189,7 @@ fun DashboardView(navController: NavController) {
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
+                                fontFamily = fuente,
                                 text = "$${gastos.toInt()}",
                                 style = TextStyle(
                                     fontSize = 22.sp,
@@ -198,11 +208,13 @@ fun DashboardView(navController: NavController) {
             FinlyCard {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
+                        fontFamily = fuente,
                         text = "Balance",
                         style = TextStyle(fontSize = 14.sp, color = DarkOnSurfaceVariant)
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
+                        fontFamily = fuente,
                         text = "+$${netBalance.toInt()}",
                         style = TextStyle(
                             fontSize = 36.sp,
@@ -251,6 +263,7 @@ fun DashboardView(navController: NavController) {
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
+                                fontFamily = fuente,
                                 text = "Ingresos",
                                 style = TextStyle(fontSize = 11.sp, color = DarkOnSurfaceVariant)
                             )
@@ -264,6 +277,7 @@ fun DashboardView(navController: NavController) {
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
+                                fontFamily = fuente,
                                 text = "Gastos",
                                 style = TextStyle(fontSize = 11.sp, color = DarkOnSurfaceVariant)
                             )
@@ -277,7 +291,7 @@ fun DashboardView(navController: NavController) {
             // ── Card: Dona ────────────────────────────────────
             FinlyCard {
                 Column(modifier = Modifier.padding(20.dp)) {
-                    Text(
+                    Text(fontFamily = fuente,
                         text = "Categorías de gastos",
                         style = TextStyle(fontSize = 14.sp, color = DarkOnSurfaceVariant)
                     )
@@ -305,6 +319,7 @@ fun DashboardView(navController: NavController) {
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
+                                        fontFamily = fuente,
                                         text = slice.label,
                                         style = TextStyle(
                                             fontSize = 12.sp,
@@ -313,6 +328,7 @@ fun DashboardView(navController: NavController) {
                                     )
                                     Spacer(modifier = Modifier.weight(1f))
                                     Text(
+                                        fontFamily = fuente,
                                         text = "$${slice.value.toInt()}",
                                         style = TextStyle(
                                             fontSize = 12.sp,
