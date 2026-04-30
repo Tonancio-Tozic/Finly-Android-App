@@ -15,7 +15,6 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
-// Cambiamos a AndroidViewModel para poder usar el Context (necesario para guardar datos)
 class LoginViewModel(application: Application) : AndroidViewModel(application) {
 
     var isLoading by mutableStateOf(false)
@@ -31,7 +30,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             .build()
 
         Retrofit.Builder()
-            .baseUrl("https://proyecto-financiero-n8n.lol")
+            .baseUrl("https://proyecto-financiero-n8n.lol/") // Agregué la / final por si acaso
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
@@ -52,7 +51,8 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                 
                 val status = response.status.lowercase()
                 if (status == "success" || status == "ok") {
-                    sessionManager.saveUserId(response.uid)
+                    // GUARDAMOS EL UUID (el valor largo) en lugar del ID numérico
+                    sessionManager.saveUserId(response.uid) 
                     loginSuccess = true
                 } else {
                     errorMessage = "Credenciales incorrectas."
