@@ -1,21 +1,32 @@
 package com.example.finly.network
 
 import com.example.finly.data.*
+import okhttp3.MultipartBody
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.Part
+import retrofit2.http.Query
 
 interface N8nApiService {
-    @POST("/webhook/chatAI")
+    @POST("webhook/chatAI")
     suspend fun sendMessage(@Body request: ChatRequest): ChatResponse
 
-    // Corregido: Ahora acepta el objeto LoginRequest directamente en el Body
-    @POST("/webhook/login")
+    @POST("webhook/login")
     suspend fun login(@Body request: LoginRequest): LoginResponse
 
-    @POST("/webhook/register/")
-    suspend fun register(@Body request: RegisterRequest): RegisterResponse
+    @Multipart
+    @POST("webhook/users") 
+    suspend fun register(
+        @Part name: MultipartBody.Part,
+        @Part last_name: MultipartBody.Part,
+        @Part email: MultipartBody.Part,
+        @Part password_hash: MultipartBody.Part,
+        @Part id_ai_personality: MultipartBody.Part,
+        @Part statement_file: MultipartBody.Part? = null
+    ): RegisterResponse
 
-    /*@GET("/webhook/tarjetas")
-    suspend fun getTarjetas(@Body request: TarjetasRequest): List<Tarjeta>*/
+    @GET("webhook/dashboard-summary")
+    suspend fun getDashboardData(@Query("uuid") uuid: String): DashboardData
 }
