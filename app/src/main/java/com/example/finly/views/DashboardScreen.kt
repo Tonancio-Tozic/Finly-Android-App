@@ -8,6 +8,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.automirrored.filled.TrendingDown
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -25,26 +28,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.finly.ui.theme.*
+import com.example.finly.viewModels.DashboardViewModel
 
 @Composable
-fun DashboardView(navController: NavController) {
-    val userName   = "Thomas S."
-    val balance    = 6000.0
-    val netBalance = 1230.0
-    val ingresos   = 5000.0
-    val gastos     = 3770.0
+fun DashboardView(
+    navController: NavController,
+    dashboardViewModel: DashboardViewModel = viewModel()
+) {
+    LaunchedEffect(Unit) {
+        dashboardViewModel.loadDashboardData()
+    }
 
-    val donutCategories = listOf(
-        DonutSlice("Comida",         1200.0, Color(0xFF85B7EB)),
-        DonutSlice("Transporte",      800.0, Color(0xFF0866FF)),
-        DonutSlice("Entretenimiento", 600.0, Color(0xFF08508F)),
-        DonutSlice("Servicios",       700.0, Color(0xFF042C53)),
-        DonutSlice("Otros",           470.0, Color(0xFF185FA5))
-    )
-
-    var selectedTab by remember { mutableStateOf(0) }
+    val data = dashboardViewModel.dashboardData
+    val isLoading = dashboardViewModel.isLoading
+    val error = dashboardViewModel.errorMessage
+    var selectedTab by remember { mutableIntStateOf(0) }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -56,283 +57,138 @@ fun DashboardView(navController: NavController) {
             )
         }
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(FinlyTheme.gradients.mainBackground)
-                .padding(innerPadding)
-                .padding(top = 48.dp)
-                .padding(horizontal = 20.dp)
-                .verticalScroll(rememberScrollState())
-        ) {
+        
+        Box(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.fillMaxSize().background(FinlyTheme.gradients.mainBackground))
 
-            // ── Título ────────────────────────────────────────
-            Text(
-                text = "Bienvenida $userName",
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center,
-                style = TextStyle(
-                    fontFamily = OneSliceFontFamily,
-                    fontSize = 28.sp,
-                    color = DarkOnBackground
+            if (isLoading) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center), color = DarkPrimary)
+            } else if (error != null) {
+                Text(text = error, color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Center).padding(20.dp), textAlign = TextAlign.Center)
+            } else if (data != null) {
+                
+                val userName = data.user.name?.split(" ")?.firstOrNull() ?: "Usuario"
+                val mainAccount = data.bankAccounts.firstOrNull()
+                val balance = mainAccount?.balance ?: 0.0
+                
+                val income = data.summary?.totalIncome ?: data.financialProfile.monthlyIncome
+                val totalExpenses = data.summary?.totalExpenses ?: 0.0
+                
+                val donutCategories = listOf(
+                    DonutSlice("Gastos", totalExpenses, DarkPrimary),
+                    DonutSlice("Disponible", balance, DarkSecondary)
                 )
-            )
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // ── Card grande: Te quedan + Ingresos/Gastos ─────
-            FinlyCard {
-                Column(modifier = Modifier.padding(20.dp)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .padding(top = 24.dp)
+                        .padding(horizontal = 20.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
                     Text(
-                        text = "Te quedan",
-                        style = TextStyle(fontSize = 14.sp, color = DarkOnSurfaceVariant)
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text(
-                            text = "$${balance.toInt()}",
-                            style = TextStyle(
-                                fontSize = 48.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = DarkOnBackground
-                            )
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "MXN",
-                            modifier = Modifier.padding(bottom = 10.dp),
-                            style = TextStyle(
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = DarkOnSurfaceVariant
-                            )
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(20.dp))
-                    HorizontalDivider(color = DarkOutline.copy(alpha = 0.3f))
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    Row(
+                        text = "Bienvenido $userName",
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        // Ingresos
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(DarkPrimaryContainer)
-                                .padding(14.dp)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Filled.TrendingUp,
-                                    contentDescription = null,
-                                    tint = DarkSecondary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
+                        textAlign = TextAlign.Center,
+                        style = TextStyle(fontFamily = OneSliceFontFamily, fontSize = 28.sp, color = DarkOnBackground)
+                    )
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    FinlyCard {
+                        Column(modifier = Modifier.padding(20.dp)) {
+                            Text(text = "Saldo total", style = TextStyle(fontSize = 14.sp, color = DarkOnSurfaceVariant))
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Row(verticalAlignment = Alignment.Bottom) {
                                 Text(
-                                    text = "INGRESOS",
-                                    style = TextStyle(
-                                        fontSize = 10.sp,
-                                        letterSpacing = 1.sp,
-                                        color = DarkOnSurfaceVariant
-                                    )
+                                    text = "$${balance.toInt()}",
+                                    style = TextStyle(fontSize = 48.sp, fontWeight = FontWeight.Bold, color = DarkOnBackground)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = mainAccount?.currency ?: "MXN",
+                                    modifier = Modifier.padding(bottom = 10.dp),
+                                    style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = DarkOnSurfaceVariant)
                                 )
                             }
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = "$${ingresos.toInt()}",
-                                style = TextStyle(
-                                    fontSize = 22.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = DarkOnBackground
-                                )
-                            )
-                        }
 
-                        // Gastos
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(DarkPrimaryContainer)
-                                .padding(14.dp)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Filled.TrendingDown,
-                                    contentDescription = null,
-                                    tint = Color(0xFFFF4757),
-                                    modifier = Modifier.size(16.dp)
+                            Spacer(modifier = Modifier.height(20.dp))
+                            HorizontalDivider(color = DarkOutline.copy(alpha = 0.3f))
+                            Spacer(modifier = Modifier.height(20.dp))
+
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                DashboardMiniStat(
+                                    label = "INGRESOS", 
+                                    value = income.toInt(), 
+                                    icon = Icons.AutoMirrored.Filled.TrendingUp, 
+                                    color = DarkSecondary,
+                                    modifier = Modifier.weight(1f)
                                 )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = "GASTOS",
-                                    style = TextStyle(
-                                        fontSize = 10.sp,
-                                        letterSpacing = 1.sp,
-                                        color = DarkOnSurfaceVariant
-                                    )
+                                DashboardMiniStat(
+                                    label = "GASTOS", 
+                                    value = totalExpenses.toInt(), 
+                                    icon = Icons.AutoMirrored.Filled.TrendingDown, 
+                                    color = Color(0xFFFF4757),
+                                    modifier = Modifier.weight(1f)
                                 )
                             }
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = "$${gastos.toInt()}",
-                                style = TextStyle(
-                                    fontSize = 22.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = DarkOnBackground
-                                )
-                            )
                         }
                     }
-                }
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // ── Card: Balance ─────────────────────────────────
-            FinlyCard {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    Text(
-                        text = "Balance",
-                        style = TextStyle(fontSize = 14.sp, color = DarkOnSurfaceVariant)
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "+$${netBalance.toInt()}",
-                        style = TextStyle(
-                            fontSize = 36.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = DarkOnBackground
-                        )
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    val total         = ingresos + gastos
-                    val ingresosRatio = (ingresos / total).toFloat()
-                    val gastosRatio   = (gastos   / total).toFloat()
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .weight(ingresosRatio)
-                                .fillMaxHeight()
-                                .background(DarkSecondary)
-                        )
-                        Box(
-                            modifier = Modifier
-                                .weight(gastosRatio)
-                                .fillMaxHeight()
-                                .background(Color(0xFFFF4757))
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(DarkSecondary)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "Ingresos",
-                                style = TextStyle(fontSize = 11.sp, color = DarkOnSurfaceVariant)
-                            )
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(Color(0xFFFF4757))
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "Gastos",
-                                style = TextStyle(fontSize = 11.sp, color = DarkOnSurfaceVariant)
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // ── Card: Dona ────────────────────────────────────
-            FinlyCard {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    Text(
-                        text = "Categorías de gastos",
-                        style = TextStyle(fontSize = 14.sp, color = DarkOnSurfaceVariant)
-                    )
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        DonutChart(
-                            slices = donutCategories,
-                            modifier = Modifier.size(140.dp)
-                        )
-
-                        Spacer(modifier = Modifier.width(20.dp))
-
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            donutCategories.forEach { slice ->
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(10.dp)
-                                            .clip(RoundedCornerShape(3.dp))
-                                            .background(slice.color)
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(
-                                        text = slice.label,
-                                        style = TextStyle(
-                                            fontSize = 12.sp,
-                                            color = DarkOnSurfaceVariant
-                                        )
-                                    )
-                                    Spacer(modifier = Modifier.weight(1f))
-                                    Text(
-                                        text = "$${slice.value.toInt()}",
-                                        style = TextStyle(
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = DarkOnBackground
-                                        )
-                                    )
+                    FinlyCard {
+                        Column(modifier = Modifier.padding(20.dp)) {
+                            Text(text = "Resumen de cuenta", style = TextStyle(fontSize = 14.sp, color = DarkOnSurfaceVariant))
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                DonutChart(slices = donutCategories, modifier = Modifier.size(120.dp))
+                                Spacer(modifier = Modifier.width(20.dp))
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    donutCategories.forEach { slice ->
+                                        DonutLegendItem(slice)
+                                    }
                                 }
                             }
                         }
                     }
+                    Spacer(modifier = Modifier.height(24.dp))
                 }
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }
 
-// ── Donut Chart ───────────────────────────────────────────
+@Composable
+fun DashboardMiniStat(label: String, value: Int, icon: ImageVector, color: Color, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(DarkPrimaryContainer)
+            .padding(14.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(imageVector = icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(text = label, style = TextStyle(fontSize = 10.sp, letterSpacing = 1.sp, color = DarkOnSurfaceVariant))
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(text = "$$value", style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = DarkOnBackground))
+    }
+}
+
+@Composable
+fun DonutLegendItem(slice: DonutSlice) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(slice.color))
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(text = slice.label, style = TextStyle(fontSize = 12.sp, color = DarkOnSurfaceVariant))
+        Spacer(modifier = Modifier.weight(1f))
+        Text(text = "$${slice.value.toInt()}", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = DarkOnBackground))
+    }
+}
+
 data class DonutSlice(val label: String, val value: Double, val color: Color)
 
 @Composable
@@ -367,7 +223,6 @@ fun DonutChart(slices: List<DonutSlice>, modifier: Modifier = Modifier) {
     }
 }
 
-// ── FinlyCard ─────────────────────────────────────────────
 @Composable
 fun FinlyCard(
     modifier: Modifier = Modifier,
@@ -375,9 +230,9 @@ fun FinlyCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f)
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -385,23 +240,23 @@ fun FinlyCard(
     }
 }
 
-// ── Bottom Nav ────────────────────────────────────────────
 data class FinlyNavItem(val label: String, val icon: ImageVector, val route: String)
 
 @Composable
 fun FinlyBottomNavBar(navController: NavController, selectedTab: Int, onTabSelected: (Int) -> Unit) {
 
     val items = listOf(
-        FinlyNavItem("Principal",    Icons.Filled.Home, "main_screen"),
-        FinlyNavItem("Gastos", Icons.Filled.AttachMoney, "gastos_route"),
-        FinlyNavItem("Chat AI", Icons.Filled.Chat, "chatAI_route"),
-        FinlyNavItem("Estadísticas", Icons.Filled.BarChart, "stats_route"),
-        FinlyNavItem("Datos", Icons.Filled.Storage, "datos_route")
+        FinlyNavItem("Principal",    Icons.Filled.Home,        "main_screen"),
+        FinlyNavItem("Datos",        Icons.Filled.Storage,     "datos_route"),
+        FinlyNavItem("Tarjetas",     Icons.Filled.CreditCard,  "tarjetasList_route"),
+        FinlyNavItem("Chat AI",      Icons.AutoMirrored.Filled.Chat, "chatAI_route"),
+        FinlyNavItem("Estadísticas", Icons.Filled.BarChart,    "stats_route"),
+        FinlyNavItem("Calculadora",  Icons.Filled.Calculate,   "calculadora_route")
     )
 
     NavigationBar(
         modifier = Modifier
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 8.dp)
             .padding(bottom = 24.dp)
             .clip(RoundedCornerShape(28.dp)),
         containerColor = DarkBackground,
@@ -411,8 +266,8 @@ fun FinlyBottomNavBar(navController: NavController, selectedTab: Int, onTabSelec
             val selected = selectedTab == index
             NavigationBarItem(
                 selected = selected,
-                onClick  = { 
-                    onTabSelected(index) 
+                onClick  = {
+                    onTabSelected(index)
                     navController.navigate(item.route) {
                         popUpTo(navController.graph.startDestinationId) {
                             saveState = true
@@ -426,7 +281,7 @@ fun FinlyBottomNavBar(navController: NavController, selectedTab: Int, onTabSelec
                         if (selected) {
                             Box(
                                 modifier = Modifier
-                                    .size(36.dp, 4.dp)
+                                    .size(32.dp, 4.dp)
                                     .clip(RoundedCornerShape(2.dp))
                                     .background(DarkPrimary)
                             )
@@ -435,12 +290,18 @@ fun FinlyBottomNavBar(navController: NavController, selectedTab: Int, onTabSelec
                         Icon(
                             imageVector = item.icon,
                             contentDescription = item.label,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 },
                 label = {
-                    Text(text = item.label, fontSize = 9.sp)
+                    Text(
+                        text = item.label,
+                        fontSize = 7.sp, // Un poco más pequeño para que quepan todos
+                        maxLines = 1,
+                        softWrap = false,
+                        textAlign = TextAlign.Center
+                    )
                 },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor   = DarkPrimary,
