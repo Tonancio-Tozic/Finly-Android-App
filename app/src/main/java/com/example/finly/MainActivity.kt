@@ -44,16 +44,37 @@ fun AppNavigation() {
         composable("chatAI_route") { ChatBoxView(navController = navController) }
         composable("stats_route") { EstadisticasView(navController = navController) }
         composable("datos_route") { DatosView(navController = navController) }
+
+        // Módulo de Gastos
+        composable("gastos_route") { GastosView(navController = navController) }
+        composable("gastosList_route") { GastosListView(navController = navController) }
+
+        // Módulo de Ingresos
+        composable("ingresos_route") { IngresosView(navController = navController) }
+        composable("ingresosList_route") { IngresosListView(navController = navController) }
+
+        // Módulo de Suscripciones
+        composable("suscripciones_route") { SuscripcionesView(navController = navController) }
+        composable("suscripcionesList_route") { SuscripcionesListView(navController = navController) }
+
+        // Módulo de Recordatorios
+        composable("recordatorios_route") { RecordatoriosView(navController = navController) }
+        composable("recordatoriosList_route") { RecordatoriosListView(navController = navController) }
+
+        // Módulo de Tarjetas
+        composable("tarjetas_route") { TarjetasView(navController = navController) }
+        composable("tarjetasList_route") { TarjetasListView(navController = navController) }
         
-        // Rutas adicionales para evitar crashes
-        composable("tarjetasList_route") { PlaceholderScreen("Mis Tarjetas", navController) }
-        composable("gastos_route") { PlaceholderScreen("Gastos", navController) }
-        composable("calculadora_route") { PlaceholderScreen("Calculadora", navController) }
+        composable("calculadora_route") {
+            CalculadoraView(navController = navController)
+
+        }
     }
 }
 
 @Composable
 fun PlaceholderScreen(name: String, navController: NavController) {
+
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(text = name)
