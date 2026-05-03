@@ -30,6 +30,8 @@ interface N8nApiService {
     @GET("webhook/dashboard-summary")
     suspend fun getDashboardData(@Query("uuid") uuid: String): DashboardData
 
-    @GET("webhook/transactions")
-    suspend fun getTransactions(@Query("uuid") uuid: String): List<TransactionsResponse>
+    @GET("webhook/transacciones")
+    suspend fun getTransactions(@Query("uuid") uuid: String): TransactionsResponse
 }
+
+

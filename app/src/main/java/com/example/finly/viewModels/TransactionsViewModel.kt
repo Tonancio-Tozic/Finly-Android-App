@@ -47,12 +47,9 @@ class TransactionsViewModel(application: Application) : AndroidViewModel(applica
             isLoading = true
             errorMessage = null
             try {
+                // Recibimos el objeto directo ya corregido
                 val response = apiService.getTransactions(uuid)
-                if (response.isNotEmpty()) {
-                    transactionsData = response[0]
-                } else {
-                    errorMessage = "No se encontraron transacciones."
-                }
+                transactionsData = response
             } catch (e: Exception) {
                 errorMessage = "Error al cargar movimientos: ${e.message}"
             } finally {
