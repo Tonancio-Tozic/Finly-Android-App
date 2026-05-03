@@ -35,7 +35,7 @@ import com.example.finly.ui.theme.*
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun EstadisticasView(navController: NavController) {
-    var selectedTab by remember { mutableIntStateOf(3) }
+    var selectedTab by remember { mutableIntStateOf(4) }
     val lazyListState = rememberLazyListState()
     val configuration = LocalConfiguration.current
     val screenWidth = configuration.screenWidthDp.dp

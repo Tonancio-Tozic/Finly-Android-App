@@ -12,7 +12,7 @@ data class DashboardData(
 
 data class UserSummary(
     val id: String,
-    val name: String? = null, // Opcional por si no viene
+    val name: String? = null,
     val email: String? = null
 )
 

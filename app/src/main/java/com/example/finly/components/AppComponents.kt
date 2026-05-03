@@ -25,6 +25,8 @@ fun AppOutlinedTextField(
     onValueChange: (String) -> Unit,
     label: String,
     modifier: Modifier = Modifier,
+    readOnly: Boolean = false, // <-- Corregido: tipo Boolean y valor default
+    enabled: Boolean = true,
     singleLine: Boolean = false,
     isError: Boolean = false,
     errorMessage: String? = null,
