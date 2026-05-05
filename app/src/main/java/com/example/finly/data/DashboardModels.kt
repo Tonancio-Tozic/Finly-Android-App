@@ -40,10 +40,10 @@ data class BankAccount(
 data class CreditCard(
     val id: String,
     val name: String,
-    val balance: Double,
-    val limit: Double,
-    val available: Double,
-    @SerializedName("due_date") val dueDate: String?, // Ahora es opcional (null)
+    @SerializedName("balance") val balance: Double,
+    @SerializedName("credit_limit") val limit: Double,
+    @SerializedName("available_credit") val available: Double,
+    @SerializedName("due_date") val dueDate: String?,
     val transactions: List<Transaction>
 )
 

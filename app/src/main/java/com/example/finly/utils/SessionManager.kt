@@ -15,7 +15,15 @@ class SessionManager(context: Context) {
         return prefs.getString("user_id", null)
     }
 
+    fun saveUserName(name: String) {
+        prefs.edit().putString("user_name", name).apply()
+    }
+
+    fun getUserName(): String {
+        return prefs.getString("user_name", "Usuario") ?: "Usuario"
+    }
+
     fun logout() {
-        prefs.edit().remove("user_id").apply()
+        prefs.edit().clear().apply()
     }
 }

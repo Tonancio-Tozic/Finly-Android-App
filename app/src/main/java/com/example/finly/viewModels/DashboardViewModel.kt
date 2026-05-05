@@ -21,7 +21,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     var dashboardData by mutableStateOf<DashboardData?>(null)
 
     private val sessionManager = SessionManager(application)
-    
+
     private val apiService: N8nApiService by lazy {
         val okHttpClient = okhttp3.OkHttpClient.Builder()
             .connectTimeout(60, TimeUnit.SECONDS)
@@ -38,7 +38,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun loadDashboardData() {
         val uid = sessionManager.getUserId()
-        
+
         if (uid == null) {
             errorMessage = "No se encontró una sesión activa."
             return
@@ -51,6 +51,11 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 // Actualizado: Ahora recibimos el objeto directo DashboardData
                 val response = apiService.getDashboardData(uid)
                 dashboardData = response
+                
+                // Guardamos el nombre en la sesión para usarlo en otras pantallas
+                response.user.name?.let {
+                    sessionManager.saveUserName(it)
+                }
             } catch (e: Exception) {
                 errorMessage = "Error al sincronizar datos: ${e.message}"
             } finally {

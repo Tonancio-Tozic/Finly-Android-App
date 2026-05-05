@@ -1,178 +1,201 @@
 package com.example.finly.views
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material3.Button
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.material.icons.filled.CreditCard
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.finly.components.AppOutlinedTextField
-import com.example.finly.ui.theme.DarkOnBackground
-import com.example.finly.ui.theme.FinlyTheme
+import com.example.finly.ui.theme.*
 import com.example.finly.utils.FrostyFreshFontFamily
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TarjetasView (navController: NavController) {
-
-
-
-    var titular by rememberSaveable { mutableStateOf("") }
+fun TarjetasView(navController: NavController) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val sessionManager = remember { com.example.finly.utils.SessionManager(context) }
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    
+    var titular by rememberSaveable { mutableStateOf(sessionManager.getUserName()) }
     var nombreBanco by rememberSaveable { mutableStateOf("") }
     var numeroTarjeta by rememberSaveable { mutableStateOf("") }
     var claveInterbancaria by rememberSaveable { mutableStateOf("") }
     var tipo by rememberSaveable { mutableStateOf("") }
 
-
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(false) }
 
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(FinlyTheme.gradients.mainBackground)
-            .padding(20.dp)
-    ) {
-        // 🔙 Flecha regresar en la esquina superior izquierda
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = "Regresar",
-            tint = DarkOnBackground,
-            modifier = Modifier
-                .padding(top = 40.dp)
-                .size(28.dp)
-                .clickable {
-                    navController.popBackStack()
-                }
-                .align(Alignment.TopStart)
-        )
-
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-
-            Spacer(modifier = Modifier.height(80.dp))
-
-            Text(
-                text = "Registrar Tarjeta",
-                fontFamily = FrostyFreshFontFamily,
-                fontSize = 28.sp,
-                style = TextStyle(color = MaterialTheme.colorScheme.onBackground)
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Mensaje de error
-            errorMessage?.let {
-                Text(
-                    text = it,
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // FORMULARIO
-            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-
-                AppOutlinedTextField(
-                    value = titular,
-                    onValueChange = { titular = it },
-                    label = "Nombre del titular",
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                AppOutlinedTextField(
-                    value = nombreBanco,
-                    onValueChange = { nombreBanco = it },
-                    label = "Nombre del Banco",
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                AppOutlinedTextField(
-                    value = numeroTarjeta,
-                        onValueChange = { numeroTarjeta = it },
-                    label = "Número de la Tarjeta (ej. 1234 5678 9012 3456)",
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                AppOutlinedTextField(
-                    value = claveInterbancaria,
-                    onValueChange = { claveInterbancaria = it },
-                    label = "Clabe Interbancaria (ej. 1234567890)",
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                AppOutlinedTextField(
-                    value = tipo,
-                    onValueChange = { tipo = it },
-                    label = "Tipo (ej. Debito/Credito)",
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // BOTÓN
-            Button(
-                onClick = {
-                    if (titular.isBlank() || nombreBanco.isBlank() || numeroTarjeta.isBlank() || claveInterbancaria.isBlank() || tipo.isBlank()) {
-                        errorMessage = "Todos los campos son obligatorios"
-                        return@Button
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text       = "Nueva tarjeta",
+                            fontFamily = OneSliceFontFamily,
+                            fontSize   = 22.sp,
+                            color      = DarkOnBackground
+                        )
+                        Text(
+                            text       = "Registra un nuevo método de pago",
+                            fontFamily = FrostyFreshFontFamily,
+                            fontSize   = 14.sp,
+                            color      = DarkOnSurfaceVariant.copy(alpha = 0.8f)
+                        )
                     }
-
-                    isLoading = true
-                    println("Titular: $titular, Nombre del Banco: $nombreBanco, Número de la Tarjeta: $numeroTarjeta, Clabe Interbancaria: $claveInterbancaria, Tipo: $tipo")
-                    isLoading = false
-
-                    titular = ""
-                    nombreBanco = ""
-                    numeroTarjeta = ""
-                    claveInterbancaria = ""
-                    tipo = ""
-
-
-                    errorMessage = null
                 },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                enabled = !isLoading
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = DarkOnBackground)
+                    }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = Color.Transparent
+                )
+            )
+        },
+        containerColor = Color.Transparent
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(FinlyTheme.gradients.mainBackground)
+                .padding(innerPadding)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(if (isLoading) "Guardando..." else "Guardar gasto")
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Vista previa de tarjeta dinámica (opcional pero se ve pro)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp)
+                        .background(
+                            Brush.linearGradient(listOf(Color(0xFF0866FF), Color(0xFF85B7EB))),
+                            shape = RoundedCornerShape(24.dp)
+                        )
+                        .padding(24.dp)
+                ) {
+                    Column(verticalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxSize()) {
+                        Text(
+                            nombreBanco.ifBlank { "Nombre del banco" },
+                            color = Color.White,
+                            fontFamily = FrostyFreshFontFamily,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            numeroTarjeta.ifBlank { "**** **** **** ****" },
+                            color = Color.White,
+                            fontFamily = FrostyFreshFontFamily,
+                            fontSize = 22.sp,
+                            letterSpacing = 2.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            titular.ifBlank { "Nombre del titular" },
+                            color = Color.White,
+                            fontFamily = FrostyFreshFontFamily,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                // FORMULARIO
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    AppOutlinedTextField(
+                        value = titular,
+                        onValueChange = { titular = it },
+                        label = "Nombre del titular",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    AppOutlinedTextField(
+                        value = nombreBanco,
+                        onValueChange = { nombreBanco = it },
+                        label = "Nombre del banco",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    AppOutlinedTextField(
+                        value = numeroTarjeta,
+                        onValueChange = { numeroTarjeta = it },
+                        label = "Número de tarjeta",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    AppOutlinedTextField(
+                        value = claveInterbancaria,
+                        onValueChange = { claveInterbancaria = it },
+                        label = "Clabe interbancaria",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    AppOutlinedTextField(
+                        value = tipo,
+                        onValueChange = { tipo = it },
+                        label = "Tipo de tarjeta (crédito / débito)",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                if (errorMessage != null) {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(text = errorMessage!!, color = MaterialTheme.colorScheme.error, fontSize = 14.sp)
+                }
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                // BOTÓN GUARDAR
+                Button(
+                    onClick = {
+                        focusManager.clearFocus()
+                        if (titular.isBlank() || nombreBanco.isBlank() || numeroTarjeta.isBlank() || claveInterbancaria.isBlank() || tipo.isBlank()) {
+                            errorMessage = "Todos los campos son obligatorios"
+                            return@Button
+                        }
+                        isLoading = true
+                        // Simulación
+                        navController.popBackStack()
+                    },
+                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = DarkPrimary),
+                    enabled = !isLoading
+                ) {
+                    Text(
+                        if (isLoading) "Guardando..." else "Guardar tarjeta",
+                        fontFamily = FrostyFreshFontFamily,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                
+                Spacer(modifier = Modifier.height(24.dp))
             }
         }
     }
