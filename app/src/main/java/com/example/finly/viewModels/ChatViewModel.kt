@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.finly.data.ChatRequest
 import com.example.finly.network.N8nApiService
+import com.google.gson.JsonSyntaxException
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
@@ -16,20 +17,16 @@ import java.util.concurrent.TimeUnit
 
 class ChatViewModel : ViewModel() {
 
-    // 1. Estado de la UI (Lista de mensajes)
     val mensajes = mutableStateListOf<Pair<String, Boolean>>()
-    
-    // 2. Estado de carga
+
     var isSending by mutableStateOf(false)
         private set
 
-    // 3. Configuración de Retrofit con Timeouts para IA Local
     private val apiService: N8nApiService by lazy {
         val okHttpClient = OkHttpClient.Builder()
-            // Ajustamos para esperar a la laptop (IA lenta)
-            .connectTimeout(300, TimeUnit.SECONDS) // 5 min para conectar
-            .readTimeout(6000, TimeUnit.SECONDS)  // 100 min para leer respuesta
-            .writeTimeout(300, TimeUnit.SECONDS) 
+            .connectTimeout(300, TimeUnit.SECONDS)
+            .readTimeout(6000, TimeUnit.SECONDS)
+            .writeTimeout(300, TimeUnit.SECONDS)
             .build()
 
         Retrofit.Builder()
@@ -40,7 +37,6 @@ class ChatViewModel : ViewModel() {
             .create(N8nApiService::class.java)
     }
 
-    // 4. Función para enviar mensaje
     fun enviarMensaje(texto: String, sessionId: String) {
         if (texto.isBlank()) return
 
@@ -52,18 +48,43 @@ class ChatViewModel : ViewModel() {
                 val response = apiService.sendMessage(
                     ChatRequest(texto, sessionId)
                 )
-                
-                val botResponse = response.message ?: "La IA no devolvió texto."
-                mensajes.add(botResponse to false)
-                
-            } catch (e: retrofit2.HttpException) {
-                if (e.code() == 502) {
-                    mensajes.add("Error 502: La IA en tu laptop está tardando demasiado en responder a n8n. ¡Asegúrate de que Ollama/LocalAI esté activa!" to false)
-                } else {
-                    mensajes.add("Error del servidor (${e.code()}): Intenta de nuevo." to false)
+
+                val botResponse = when {
+                    response.message.isNotBlank() -> response.message
+                    response.action.isNotBlank()  -> response.action
+                    else -> "No obtuve respuesta. Intenta de nuevo."
                 }
+                mensajes.add(botResponse to false)
+
+            } catch (e: retrofit2.HttpException) {
+                val errorBody = e.response()?.errorBody()?.string()
+                val msg = when (e.code()) {
+                    502  -> "El servidor está tardando demasiado. Verifica que n8n esté activo."
+                    503  -> "Servicio no disponible. Intenta más tarde."
+                    404  -> "Endpoint no encontrado. Verifica la URL del webhook."
+                    else -> "Error del servidor (${e.code()}): ${errorBody ?: "Sin detalle"}"
+                }
+                mensajes.add(msg to false)
+
+            } catch (e: JsonSyntaxException) {
+                mensajes.add(
+                    "La IA devolvió una respuesta vacía o mal formada. Intenta de nuevo." to false
+                )
+
+            } catch (e: java.net.SocketTimeoutException) {
+                mensajes.add(
+                    "Tiempo de espera agotado. La IA tardó demasiado en responder." to false
+                )
+
+            } catch (e: java.net.UnknownHostException) {
+                mensajes.add(
+                    "Sin conexión a internet. Verifica tu red." to false
+                )
+
             } catch (e: Exception) {
-                mensajes.add("Error de conexión: ${e.localizedMessage}" to false)
+                mensajes.add(
+                    "Error inesperado: ${e.localizedMessage}" to false
+                )
             } finally {
                 isSending = false
             }
