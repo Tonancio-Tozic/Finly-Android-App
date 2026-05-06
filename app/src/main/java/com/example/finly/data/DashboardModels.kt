@@ -40,24 +40,24 @@ data class BankAccount(
 data class CreditCard(
     val id: String,
     val name: String,
-    @SerializedName("balance") val balance: Double,
-    @SerializedName("credit_limit") val limit: Double,
-    @SerializedName("available_credit") val available: Double,
+    val balance: Double,
+    val limit: Double,
+    val available: Double,
     @SerializedName("due_date") val dueDate: String?,
     val transactions: List<Transaction>
 )
 
 data class Transaction(
     val id: String,
-    @SerializedName("bank_account_id") val bankAccountId: String? = null,
-    @SerializedName("credit_card_id") val creditCardId: String? = null,
-    @SerializedName("transaction_uuid") val uuid: String,
-    @SerializedName("transaction_date") val date: String,
-    val amount: Double,
-    val direction: String,
+    val merchant: String? = null,
     val description: String,
-    @SerializedName("merchant_name") val merchantName: String? = null,
     val category: String,
-    val status: String,
-    val type: String
+    val categoryLabel: String? = null,
+    val categoryIcon: String? = null,
+    val type: String,
+    val direction: String,
+    val amount: Double,
+    val amountDisplay: String? = null,
+    val date: String? = null,
+    @SerializedName("transaction_date") val transactionDate: String? = null
 )
