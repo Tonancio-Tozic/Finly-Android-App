@@ -1,22 +1,19 @@
 package com.example.finly.components
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.finly.ui.theme.DarkOnBackground
+import com.example.finly.ui.theme.OneSliceFontFamily
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,8 +22,6 @@ fun AppOutlinedTextField(
     onValueChange: (String) -> Unit,
     label: String,
     modifier: Modifier = Modifier,
-    readOnly: Boolean = false, // <-- Corregido: tipo Boolean y valor default
-    enabled: Boolean = true,
     singleLine: Boolean = false,
     isError: Boolean = false,
     errorMessage: String? = null,
@@ -34,6 +29,8 @@ fun AppOutlinedTextField(
     trailingIcon: @Composable (() -> Unit)? = null,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    readOnly: Boolean = false,
+    enabled: Boolean = true, // <--- CORRECCIÓN: Agregamos el parámetro faltante
     maxLength: Int? = null
 ) {
     OutlinedTextField(
@@ -48,6 +45,8 @@ fun AppOutlinedTextField(
         shape = RoundedCornerShape(16.dp),
         singleLine = singleLine,
         isError = isError,
+        readOnly = readOnly,
+        enabled = enabled, // <--- Lo aplicamos aquí
         leadingIcon = leadingIcon,
         trailingIcon = trailingIcon,
         visualTransformation = visualTransformation,
@@ -60,7 +59,10 @@ fun AppOutlinedTextField(
             focusedLabelColor = MaterialTheme.colorScheme.primary,
             unfocusedLabelColor = Color.Gray,
             focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = Color.Gray.copy(alpha = 0.5f)
+            unfocusedBorderColor = Color.Gray.copy(alpha = 0.5f),
+            disabledTextColor = Color.White.copy(alpha = 0.6f),
+            disabledBorderColor = Color.Gray.copy(alpha = 0.3f),
+            disabledLabelColor = Color.Gray
         ),
         supportingText = {
             if (isError && errorMessage != null) {
@@ -88,4 +90,18 @@ fun FinlyCard(
     ) {
         Column(content = content)
     }
+}
+
+@Composable
+fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text.uppercase(),
+        style = TextStyle(
+            fontFamily = OneSliceFontFamily,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = DarkOnBackground
+        ),
+        modifier = modifier.padding(bottom = 8.dp)
+    )
 }

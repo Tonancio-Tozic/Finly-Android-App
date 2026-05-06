@@ -19,11 +19,10 @@ import androidx.navigation.NavController
 import com.example.finly.components.AppOutlinedTextField
 import com.example.finly.ui.theme.DarkOnBackground
 import com.example.finly.ui.theme.FinlyTheme
-import com.example.finly.utils.FrostyFreshFontFamily
+import com.example.finly.ui.theme.OneSliceFontFamily // Fuente correcta
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,11 +36,9 @@ fun GastosView(navController: NavController){
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(false) }
 
-    // Estado para controlar el DatePicker
     var showDatePicker by remember { mutableStateOf(false) }
     val datePickerState = rememberDatePickerState()
 
-    // Formateador de fecha
     val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
 
     if (showDatePicker) {
@@ -74,13 +71,12 @@ fun GastosView(navController: NavController){
             .background(FinlyTheme.gradients.mainBackground)
             .padding(20.dp)
     ) {
-        // 🔙 Flecha regresar en la esquina superior izquierda
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
             contentDescription = "Regresar",
             tint = DarkOnBackground,
             modifier = Modifier
-                .padding(top = 40.dp) // Ajuste para el status bar
+                .padding(top = 40.dp)
                 .size(28.dp)
                 .clickable {
                     navController.popBackStack()
@@ -96,7 +92,7 @@ fun GastosView(navController: NavController){
             Spacer(modifier = Modifier.height(80.dp))
 
             Text(
-                fontFamily = FrostyFreshFontFamily,
+                fontFamily = OneSliceFontFamily, // Corregido
                 text = "Registrar Gasto",
                 fontSize = 28.sp,
                 style = TextStyle(color = MaterialTheme.colorScheme.onBackground)
@@ -104,10 +100,9 @@ fun GastosView(navController: NavController){
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Mensaje de error
             errorMessage?.let {
                 Text(
-                    fontFamily = FrostyFreshFontFamily,
+                    fontFamily = OneSliceFontFamily, // Corregido
                     text = it,
                     color = MaterialTheme.colorScheme.error
                 )
@@ -115,7 +110,6 @@ fun GastosView(navController: NavController){
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // FORMULARIO
             Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
 
                 AppOutlinedTextField(
@@ -139,7 +133,6 @@ fun GastosView(navController: NavController){
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // Campo de fecha con clic para abrir calendario
                 Box(modifier = Modifier.fillMaxWidth().clickable { showDatePicker = true }) {
                     AppOutlinedTextField(
                         value = fecha,
@@ -147,7 +140,7 @@ fun GastosView(navController: NavController){
                         label = "Fecha",
                         modifier = Modifier.fillMaxWidth(),
                         readOnly = true,
-                        enabled = false,
+                        enabled = false, // Ahora sí reconocido
                         trailingIcon = {
                             Icon(
                                 imageVector = Icons.Default.CalendarMonth,
@@ -161,7 +154,6 @@ fun GastosView(navController: NavController){
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // BOTÓN
             Button(
                 onClick = {
                     if (monto.isBlank() || descripcion.isBlank() || fecha.isBlank()) {
@@ -175,7 +167,7 @@ fun GastosView(navController: NavController){
                     }
 
                     isLoading = true
-                    println("Monto: $monto, Desc: $descripcion, Categoria: $categoria, Fecha: $fecha")
+                    // TODO: Lógica de guardado
                     isLoading = false
 
                     monto = ""

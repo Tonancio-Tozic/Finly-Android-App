@@ -26,6 +26,8 @@ class TransactionsViewModel(application: Application) : AndroidViewModel(applica
         val okHttpClient = okhttp3.OkHttpClient.Builder()
             .connectTimeout(60, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
+            .followRedirects(true)
+            .followSslRedirects(true)
             .build()
 
         Retrofit.Builder()
@@ -37,21 +39,23 @@ class TransactionsViewModel(application: Application) : AndroidViewModel(applica
     }
 
     fun loadTransactions() {
-        val uuid = sessionManager.getUserId()
-        if (uuid == null) {
-            errorMessage = "No hay sesión activa."
+        val rawUuid = sessionManager.getUserId()
+        if (rawUuid.isNullOrBlank()) {
+            errorMessage = "No hay sesión activa o UUID vacío."
             return
         }
+        val uuid = rawUuid.trim()
 
         viewModelScope.launch {
             isLoading = true
             errorMessage = null
             try {
-                // Recibimos el objeto directo ya corregido
                 val response = apiService.getTransactions(uuid)
                 transactionsData = response
             } catch (e: Exception) {
-                errorMessage = "Error al cargar movimientos: ${e.message}"
+                // Incluimos el UUID en el error para que puedas compararlo con Postman
+                errorMessage = "Error API (UUID: ${uuid.take(5)}...): ${e.localizedMessage}"
+                e.printStackTrace()
             } finally {
                 isLoading = false
             }
