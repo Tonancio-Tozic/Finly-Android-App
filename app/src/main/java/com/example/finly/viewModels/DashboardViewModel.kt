@@ -48,15 +48,14 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             isLoading = true
             errorMessage = null
             try {
-                // Actualizado: Ahora recibimos el objeto directo DashboardData
                 val response = apiService.getDashboardData(uid)
                 dashboardData = response
                 
-                // Guardamos el nombre en la sesión para usarlo en otras pantallas
                 response.user.name?.let {
                     sessionManager.saveUserName(it)
                 }
             } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
                 errorMessage = "Error al sincronizar datos: ${e.message}"
             } finally {
                 isLoading = false

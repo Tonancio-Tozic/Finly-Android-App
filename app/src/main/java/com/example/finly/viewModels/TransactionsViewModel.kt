@@ -53,8 +53,8 @@ class TransactionsViewModel(application: Application) : AndroidViewModel(applica
                 val response = apiService.getTransactions(uuid)
                 transactionsData = response
             } catch (e: Exception) {
-                // Incluimos el UUID en el error para que puedas compararlo con Postman
-                errorMessage = "Error API (UUID: ${uuid.take(5)}...): ${e.localizedMessage}"
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                errorMessage = "Error API: ${e.localizedMessage}"
                 e.printStackTrace()
             } finally {
                 isLoading = false

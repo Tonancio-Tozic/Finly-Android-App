@@ -502,13 +502,13 @@ fun DashboardView(
                     val totalExpenses = data.summary?.totalExpenses ?: 0.0
                     val net           = income - totalExpenses
 
-                    val allTransactions = data.bankAccounts
-                        .flatMap { it.transactions }
-                        .sortedByDescending { it.date }
+                    val allTransactions = (data.bankAccounts.flatMap { it.transactions } +
+                            data.creditCards.flatMap { it.transactions })
+                        .sortedByDescending { it.date ?: it.transactionDate ?: "" }
 
                     val byCategory = allTransactions
-                        .filter { it.direction == "out" || it.direction == "expense" }
-                        .groupBy { it.category }
+                        .filter { it.direction == "out" || it.direction == "expense" || it.direction == "charge" }
+                        .groupBy { it.categoryLabel ?: it.category }
                         .mapValues { entry -> entry.value.sumOf { it.amount } }
                         .toList()
                         .sortedByDescending { it.second }
@@ -991,15 +991,14 @@ fun GastosCategoryCard(
 
 // ── Transacciones recientes ───────────────────────────────
 @Composable
-fun RecentTransactionsCard(transactions: List<Transaction>) {
+fun RecentTransactionsCard(transactions: List<com.example.finly.data.Transaction>) {
     FinlyCard {
         Column(modifier = Modifier.padding(20.dp)) {
             transactions.forEach { tx ->
                 val isIncome = tx.direction == "in" || tx.direction == "income"
                 val amtColor = if (isIncome) Color(0xFF4CAF50) else Color(0xFFFF4757)
                 val amtSign  = if (isIncome) "+" else "-"
-                val icon     = categoryIcon(tx.category)
-
+                
                 Row(
                     modifier          = Modifier
                         .fillMaxWidth()
@@ -1013,12 +1012,16 @@ fun RecentTransactionsCard(transactions: List<Transaction>) {
                             .background(DarkPrimaryContainer),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector        = icon,
-                            contentDescription = null,
-                            tint               = DarkPrimary,
-                            modifier           = Modifier.size(20.dp)
-                        )
+                        if (tx.categoryIcon != null && tx.categoryIcon.length <= 2) {
+                            Text(tx.categoryIcon, fontSize = 20.sp)
+                        } else {
+                            Icon(
+                                imageVector        = categoryIcon(tx.category),
+                                contentDescription = null,
+                                tint               = DarkPrimary,
+                                modifier           = Modifier.size(20.dp)
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.width(12.dp))
@@ -1036,13 +1039,13 @@ fun RecentTransactionsCard(transactions: List<Transaction>) {
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text  = tx.category.replaceFirstChar { it.uppercase() } + " · " + (tx.date?.take(10) ?: ""),
+                            text  = (tx.categoryLabel ?: tx.category).replaceFirstChar { it.uppercase() } + " · " + (tx.date?.take(10) ?: ""),
                             style = TextStyle(fontSize = 13.sp, color = DarkOnSurfaceVariant)
                         )
                     }
 
                     Text(
-                        text  = "$amtSign$${"%.2f".format(tx.amount)}",
+                        text  = tx.amountDisplay ?: "$amtSign$${"%.2f".format(tx.amount)}",
                         style = TextStyle(
                             fontFamily = FrostyFreshFontFamily,
                             fontSize   = 14.sp,
