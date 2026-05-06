@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -139,7 +140,7 @@ fun LoginView(
 
                 // Título principal
                 Text(
-                    text       = "FINLY APP",
+                    text       = "finly app",
                     fontFamily = AmazDooMFontFamily,
                     fontSize   = 52.sp,
                     color      = DarkOnBackground,
@@ -336,7 +337,7 @@ fun LoginView(
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
-                                    text       = "Iniciando sesión...",
+                                    text       = "iniciando sesión...",
                                     fontFamily = FrostyFreshFontFamily,
                                     fontSize   = 14.sp,
                                     fontWeight = FontWeight.Bold,
@@ -346,13 +347,13 @@ fun LoginView(
                         } else {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    Icons.Filled.Login, null,
+                                    Icons.AutoMirrored.Filled.Login, null,
                                     tint     = Color.White,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text       = "Iniciar Sesión",
+                                    text       = "iniciar sesión",
                                     fontFamily = FrostyFreshFontFamily,
                                     fontSize   = 15.sp,
                                     fontWeight = FontWeight.Bold,

@@ -21,16 +21,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -180,7 +177,7 @@ fun UserAvatarMenu(
                 text = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector        = Icons.Filled.Logout,
+                            imageVector        = Icons.AutoMirrored.Filled.Logout,
                             contentDescription = null,
                             tint               = Color(0xFFFF4757),
                             modifier           = Modifier.size(18.dp)
@@ -352,7 +349,7 @@ fun UploadEstadosDialog(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
-                                    imageVector        = Icons.Filled.InsertDriveFile,
+                                    imageVector        = Icons.AutoMirrored.Filled.InsertDriveFile,
                                     contentDescription = null,
                                     tint               = Color(0xFF4CAF50),
                                     modifier           = Modifier.size(16.dp)
@@ -593,7 +590,7 @@ fun DashboardView(
                         Spacer(modifier = Modifier.height(16.dp))
 
                         if (data.creditCards.isNotEmpty()) {
-                            SectionTitle("Mis tarjetas")
+                            SectionTitle("mis tarjetas")
                             Spacer(modifier = Modifier.height(10.dp))
                             LazyRow(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -643,8 +640,8 @@ fun SaldoCard(
         Column(modifier = Modifier.padding(20.dp)) {
 
             Text(
-                text  = "Saldo disponible",
-                style = TextStyle(fontSize = 13.sp, color = DarkOnSurfaceVariant)
+                text  = "saldo disponible",
+                style = TextStyle(fontSize = 15.sp, color = DarkOnSurfaceVariant)
             )
             Spacer(modifier = Modifier.height(4.dp))
 
@@ -749,8 +746,7 @@ fun SaldoCard(
 // ── CreditCardItem ────────────────────────────────────────
 @Composable
 fun CreditCardItem(card: CreditCard) {
-    val usedRatio = if (card.limit > 0)
-        (card.balance / card.limit).toFloat().coerceIn(0f, 1f) else 0f
+    val usedRatio = if (card.limit > 0) (card.balance / card.limit).toFloat().coerceIn(0f, 1f) else 0f
     val usedColor = when {
         usedRatio > 0.8f -> Color(0xFFFF4757)
         usedRatio > 0.5f -> Color(0xFFFFB347)
@@ -765,6 +761,18 @@ fun CreditCardItem(card: CreditCard) {
             .padding(18.dp)
     ) {
         Column {
+            Text(
+                text = "tarjeta de crédito",
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = DarkPrimary.copy(alpha = 0.8f),
+                    letterSpacing = 0.2.sp
+                )
+            )
+
+            Spacer(modifier = Modifier.height(2.dp))
+
             Row(
                 modifier              = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -774,13 +782,13 @@ fun CreditCardItem(card: CreditCard) {
                     text  = card.name,
                     style = TextStyle(
                         fontFamily = FrostyFreshFontFamily,
-                        fontSize   = 14.sp,
+                        fontSize   = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color      = DarkOnBackground
                     ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
+                    maxLines  = 1,
+                    overflow  = TextOverflow.Ellipsis,
+                    modifier  = Modifier.weight(1f)
                 )
                 Icon(
                     imageVector        = Icons.Filled.CreditCard,
@@ -790,14 +798,14 @@ fun CreditCardItem(card: CreditCard) {
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text  = "Saldo usado",
-                style = TextStyle(fontSize = 11.sp, color = DarkOnSurfaceVariant)
+                text  = "saldo disponible",
+                style = TextStyle(fontSize = 14.sp, color = DarkOnSurfaceVariant)
             )
             Text(
-                text  = "$${"%.2f".format(card.balance)}",
+                text  = "$${"%.2f".format(card.available)}",
                 style = TextStyle(
                     fontFamily = FrostyFreshFontFamily,
                     fontSize   = 24.sp,
@@ -808,6 +816,7 @@ fun CreditCardItem(card: CreditCard) {
 
             Spacer(modifier = Modifier.height(10.dp))
 
+            // Barra de uso
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -831,20 +840,20 @@ fun CreditCardItem(card: CreditCard) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text  = "Disponible: $${"%.0f".format(card.available)}",
-                    style = TextStyle(fontSize = 11.sp, color = DarkOnSurfaceVariant)
+                    text  = "límite: $${"%.0f".format(card.limit)}",
+                    style = TextStyle(fontSize = 13.sp, color = DarkOnSurfaceVariant)
                 )
                 Text(
-                    text  = "Límite: $${"%.0f".format(card.limit)}",
-                    style = TextStyle(fontSize = 11.sp, color = DarkOnSurfaceVariant)
+                    text  = "usado: $${"%.0f".format(card.balance)}",
+                    style = TextStyle(fontSize = 13.sp, color = DarkOnSurfaceVariant)
                 )
             }
 
             card.dueDate?.let {
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text  = "Vence: $it",
-                    style = TextStyle(fontSize = 11.sp, color = Color(0xFFFFB347))
+                    text  = "vence: $it",
+                    style = TextStyle(fontSize = 13.sp, color = Color(0xFFFFB347))
                 )
             }
         }
@@ -1016,10 +1025,10 @@ fun RecentTransactionsCard(transactions: List<Transaction>) {
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text     = tx.merchantName ?: tx.description,
+                            text     = tx.merchant ?: tx.description,
                             style    = TextStyle(
                                 fontFamily = FrostyFreshFontFamily,
-                                fontSize   = 13.sp,
+                                fontSize   = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color      = DarkOnBackground
                             ),
@@ -1027,8 +1036,8 @@ fun RecentTransactionsCard(transactions: List<Transaction>) {
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text  = tx.category.replaceFirstChar { it.uppercase() } + " · " + tx.date.take(10),
-                            style = TextStyle(fontSize = 11.sp, color = DarkOnSurfaceVariant)
+                            text  = tx.category.replaceFirstChar { it.uppercase() } + " · " + (tx.date?.take(10) ?: ""),
+                            style = TextStyle(fontSize = 13.sp, color = DarkOnSurfaceVariant)
                         )
                     }
 
