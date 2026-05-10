@@ -63,4 +63,11 @@ interface N8nApiService {
 
     @POST("webhook/credit-cards")
     suspend fun saveCreditCard(@Query("uuid") uuid: String, @Body card: CreditCard): SaveResponse
+
+    @Multipart
+    @POST("webhook/cuentas-debito")
+    suspend fun uploadStatement(
+        @Query("uuid") uuid: String,
+        @Part file: MultipartBody.Part
+    ): SaveResponse
 }

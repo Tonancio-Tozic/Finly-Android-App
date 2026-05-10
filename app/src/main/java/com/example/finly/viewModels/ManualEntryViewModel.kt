@@ -1,6 +1,7 @@
 package com.example.finly.viewModels
 
 import android.app.Application
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,6 +11,9 @@ import com.example.finly.data.*
 import com.example.finly.network.N8nApiService
 import com.example.finly.utils.SessionManager
 import kotlinx.coroutines.launch
+import okhttp3.MediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
@@ -53,12 +57,10 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
             try {
                 val transactionsResponse = apiService.getTransactions(uuid)
                 
-                // Unimos transacciones de banco y manuales para que no se pierda nada
-                val all = (transactionsResponse.transactions ?: emptyList()) + 
-                          (transactionsResponse.manualTransactions ?: emptyList())
+                // Ahora tomamos todo de una sola lista unificada como acordamos
+                val all = transactionsResponse.transactions ?: emptyList()
                 
                 // Filtramos solo transacciones válidas
-                // Nota: Los manuales a veces no traen amountFormatted aún del n8n, así que somos más flexibles
                 val validTransactions = all.filter { 
                     val hasAmount = it.amount != null && it.amount != 0.0
                     val isNotNaN = it.amountFormatted?.contains("NaN") != true
@@ -184,5 +186,47 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
                 isLoading = false
             }
         }
+    }
+
+    fun uploadStatements(uris: List<Uri>, onComplete: () -> Unit) {
+        val uuid = sessionManager.getUserId() ?: return
+        viewModelScope.launch {
+            isLoading = true
+            errorMessage = null
+            try {
+                uris.forEach { uri ->
+                    val inputStream = getApplication<Application>().contentResolver.openInputStream(uri)
+                    val bytes = inputStream?.readBytes()
+                    inputStream?.close()
+
+                    if (bytes != null) {
+                        val fileName = getFileName(uri)
+                        val mimeType = getApplication<Application>().contentResolver.getType(uri) ?: "application/octet-stream"
+                        val requestFile = RequestBody.create(MediaType.parse(mimeType), bytes)
+                        val part = MultipartBody.Part.createFormData("file", fileName, requestFile)
+                        apiService.uploadStatement(uuid, part)
+                    }
+                }
+                successMessage = "Estados cargados correctamente"
+                onComplete()
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                errorMessage = "Error al subir: ${e.message}"
+            } finally {
+                isLoading = false
+            }
+        }
+    }
+
+    private fun getFileName(uri: Uri): String {
+        var name = "statement.pdf"
+        val cursor = getApplication<Application>().contentResolver.query(uri, null, null, null, null)
+        cursor?.use {
+            if (it.moveToFirst()) {
+                val nameIndex = it.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                if (nameIndex != -1) name = it.getString(nameIndex)
+            }
+        }
+        return name
     }
 }

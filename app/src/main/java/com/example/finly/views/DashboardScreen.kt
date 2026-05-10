@@ -143,6 +143,35 @@ fun UserAvatarMenu(
 
             HorizontalDivider(color = DarkOutline.copy(alpha = 0.15f))
 
+            // Subir estados de cuenta
+            DropdownMenuItem(
+                text = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector        = Icons.Filled.CloudUpload,
+                            contentDescription = null,
+                            tint               = Color(0xFF85B7EB),
+                            modifier           = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text  = "Subir estados",
+                            style = TextStyle(
+                                fontFamily = FrostyFreshFontFamily,
+                                fontSize   = 13.sp,
+                                color      = DarkOnBackground
+                            )
+                        )
+                    }
+                },
+                onClick = {
+                    menuExpanded = false
+                    onUploadEstados()
+                }
+            )
+
+            HorizontalDivider(color = DarkOutline.copy(alpha = 0.1f))
+
             // Cerrar sesión
             DropdownMenuItem(
                 text = {
@@ -187,6 +216,11 @@ fun DashboardView(
     val isLoading = dashboardViewModel.isLoading
     val error     = dashboardViewModel.errorMessage
     var selectedTab       by remember { mutableIntStateOf(0) }
+    var showUploadDialog  by remember { mutableStateOf(false) }
+
+    if (showUploadDialog) {
+        UploadEstadosDialog(onDismiss = { showUploadDialog = false })
+    }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -289,7 +323,7 @@ fun DashboardView(
                             UserAvatarMenu(
                                 userName       = data.user.name ?: "Usuario",
                                 navController  = navController,
-                                onUploadEstados = { }
+                                onUploadEstados = { showUploadDialog = true }
                             )
                         }
 
