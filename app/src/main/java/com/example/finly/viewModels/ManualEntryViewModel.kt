@@ -20,8 +20,13 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
     var errorMessage by mutableStateOf<String?>(null)
     var successMessage by mutableStateOf<String?>(null)
 
-    var gastos by mutableStateOf<List<CashTransaction>>(emptyList())
-    var ingresos by mutableStateOf<List<CashTransaction>>(emptyList())
+    // Permitimos que la UI modifique el errorMessage para validaciones rápidas
+    fun setManualError(msg: String?) {
+        errorMessage = msg
+    }
+
+    var gastos by mutableStateOf<List<DetailedTransaction>>(emptyList())
+    var ingresos by mutableStateOf<List<DetailedTransaction>>(emptyList())
     var suscripciones by mutableStateOf<List<Suscripcion>>(emptyList())
     var recordatorios by mutableStateOf<List<Recordatorio>>(emptyList())
 
@@ -46,12 +51,32 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
         viewModelScope.launch {
             isLoading = true
             try {
-                val cash = apiService.getCashTransactions(uuid)
-                gastos = cash.filter { it.tipoMovimiento == "gasto" }
-                ingresos = cash.filter { it.tipoMovimiento == "ingreso" }
+                val transactionsResponse = apiService.getTransactions(uuid)
                 
-                suscripciones = apiService.getSubscriptions(uuid)
-                recordatorios = apiService.getReminders(uuid)
+                // Unimos transacciones de banco y manuales para que no se pierda nada
+                val all = (transactionsResponse.transactions ?: emptyList()) + 
+                          (transactionsResponse.manualTransactions ?: emptyList())
+                
+                // Filtramos solo transacciones válidas (sin NaN y con monto)
+                val validTransactions = all.filter { 
+                    it.amount != null && it.amount != 0.0 && !it.amountFormatted.isNullOrEmpty() && !it.amountFormatted.contains("NaN")
+                }
+
+                gastos = validTransactions.filter { it.type == "expense" || it.tipoMovimiento == "gasto" }
+                ingresos = validTransactions.filter { it.type == "income" || it.tipoMovimiento == "ingreso" }
+                
+                // Estos endpoints podrían no estar listos en n8n, los envolvemos para que no rompan la carga
+                try {
+                    suscripciones = apiService.getSubscriptions(uuid)
+                } catch (e: Exception) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                }
+                
+                try {
+                    recordatorios = apiService.getReminders(uuid)
+                } catch (e: Exception) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 errorMessage = "Error al cargar: ${e.message}"
@@ -66,23 +91,23 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
         viewModelScope.launch {
             isLoading = true
             try {
-                // CashTransaction requires many fields, we might need a simpler Save request model or adjust the API
-                // For now assuming the API can take a partial object if we adjust the model
+                // Mapeamos los campos exactos de tu tabla SQL
                 val tx = CashTransaction(
-                    id = 0, 
-                    userId = 0, 
-                    transactionUuid = "", 
+                    id = null, 
+                    userId = null, 
+                    transactionUuid = null, 
                     transactionDate = date,
                     amount = amount,
                     description = desc,
                     categoria = cat,
-                    tipoMovimiento = type,
+                    tipoMovimiento = type, // 'gasto' o 'ingreso'
                     notas = null,
-                    createdAt = ""
+                    createdAt = null
                 )
+                // Usamos el nuevo endpoint centralizado
                 apiService.saveCashTransaction(uuid, tx)
                 successMessage = "Registrado correctamente"
-                loadAll()
+                loadAll() // Refrescamos las listas
                 onComplete()
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
@@ -121,6 +146,29 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
                 apiService.saveReminder(uuid, rem)
                 successMessage = "Recordatorio guardado"
                 loadAll()
+                onComplete()
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                errorMessage = "Error al guardar: ${e.message}"
+            } finally {
+                isLoading = false
+            }
+        }
+    }
+
+    fun saveTarjeta(titular: String, banco: String, numero: String, clabe: String, tipo: String, onComplete: () -> Unit) {
+        val uuid = sessionManager.getUserId() ?: return
+        viewModelScope.launch {
+            isLoading = true
+            try {
+                if (tipo.lowercase().contains("debito") || tipo.lowercase().contains("débito")) {
+                    val account = BankAccount(id = "", name = banco, balance = 0.0, currency = "MXN", transactions = emptyList())
+                    apiService.saveBankAccount(uuid, account)
+                } else {
+                    val card = CreditCard(id = "", name = banco, balance = 0.0, limit = 0.0, available = 0.0, dueDate = null, transactions = emptyList())
+                    apiService.saveCreditCard(uuid, card)
+                }
+                successMessage = "Tarjeta guardada"
                 onComplete()
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e

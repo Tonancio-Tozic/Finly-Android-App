@@ -6,9 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.finly.data.CashTransaction
-import com.example.finly.data.StmtBankAccount
-import com.example.finly.data.StmtCreditCard
+import com.example.finly.data.*
 import com.example.finly.network.N8nApiService
 import com.example.finly.utils.SessionManager
 import kotlinx.coroutines.launch
@@ -23,7 +21,6 @@ class StatementsViewModel(application: Application) : AndroidViewModel(applicati
     
     var bankAccounts by mutableStateOf<List<StmtBankAccount>>(emptyList())
     var creditCards by mutableStateOf<List<StmtCreditCard>>(emptyList())
-    var cashTransactions by mutableStateOf<List<CashTransaction>>(emptyList())
 
     private val sessionManager = SessionManager(application)
 
@@ -52,11 +49,36 @@ class StatementsViewModel(application: Application) : AndroidViewModel(applicati
             isLoading = true
             errorMessage = null
             try {
-                // Podríamos lanzarlas en paralelo con async, pero por ahora secuencial
-                bankAccounts = apiService.getBankStatements(uid)
-                creditCards = apiService.getCreditCardStatements(uid)
-                cashTransactions = apiService.getCashTransactions(uid)
+                // 1. Obtenemos la lista plana de bancos y periodos
+                val rawItems = apiService.getBancos(uid)
+                
+                // 2. Procesamos y agrupamos: separamos cuentas de periodos
+                val accounts = rawItems.filter { it.accountUuid != null }.map { item ->
+                    StmtBankAccount(
+                        id = item.id,
+                        banco = item.banco ?: "Desconocido",
+                        titular = item.titular,
+                        accountNumber = item.accountNumber,
+                        clabe = item.clabe,
+                        currency = item.currency ?: "MXN",
+                        periods = rawItems.filter { it.accountId == item.id }.map { p ->
+                            StmtBankPeriod(
+                                id = p.id,
+                                periodo = p.periodo,
+                                fechaCorte = p.fechaCorte,
+                                saldoFinal = p.saldoFinal
+                            )
+                        }
+                    )
+                }
+                
+                bankAccounts = accounts
+                
+                // Comentado temporalmente porque causa 404 si no existe en n8n
+                // creditCards = apiService.getCreditCardStatements(uid)
+                
             } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
                 errorMessage = "Error al sincronizar datos: ${e.message}"
             } finally {
                 isLoading = false
