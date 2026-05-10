@@ -4,7 +4,7 @@ import com.google.gson.annotations.SerializedName
 
 data class DashboardData(
     @SerializedName("user") val user: UserSummary,
-    @SerializedName("financial_profile") val financialProfile: FinancialProfile,
+    @SerializedName("financial_profile") val financialProfile: FinancialProfile? = null,
     @SerializedName("bank_accounts") val bankAccounts: List<BankAccount>,
     @SerializedName("credit_cards") val creditCards: List<CreditCard>,
     @SerializedName("summary") val summary: FinanceSummary? = null
@@ -17,10 +17,10 @@ data class UserSummary(
 )
 
 data class FinancialProfile(
-    @SerializedName("profile_type") val profileType: String,
-    @SerializedName("monthly_income") val monthlyIncome: Double,
-    @SerializedName("spending_style") val spendingStyle: String,
-    @SerializedName("risk_level") val riskLevel: String
+    @SerializedName("profile_type") val profileType: String? = null,
+    @SerializedName("monthly_income") val monthlyIncome: Double = 0.0,
+    @SerializedName("spending_style") val spendingStyle: String? = null,
+    @SerializedName("risk_level") val riskLevel: String? = null
 )
 
 data class FinanceSummary(
@@ -49,15 +49,19 @@ data class CreditCard(
 
 data class Transaction(
     val id: String,
-    val merchant: String? = null,
+    @SerializedName("bank_account_id") val bankAccountId: String? = null,
+    @SerializedName("credit_card_id") val creditCardId: String? = null,
+    @SerializedName("transaction_uuid") val transactionUuid: String? = null,
+    @SerializedName("transaction_date") val transactionDate: String? = null,
+    val amount: Double,
+    val direction: String,
     val description: String,
+    @SerializedName("merchant_name") val merchant: String? = null,
     val category: String,
     val categoryLabel: String? = null,
     val categoryIcon: String? = null,
+    val status: String? = null,
     val type: String,
-    val direction: String,
-    val amount: Double,
     val amountDisplay: String? = null,
-    val date: String? = null,
-    @SerializedName("transaction_date") val transactionDate: String? = null
+    val date: String? = null
 )
