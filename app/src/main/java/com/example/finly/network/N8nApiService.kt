@@ -34,4 +34,8 @@ interface N8nApiService {
     @Headers("Accept: application/json")
     @GET("webhook/transacciones/")
     suspend fun getTransactions(@Query("uuid") uuid: String): TransactionsResponse
+
+    // ── Nuevo endpoint para estados de cuenta ──────
+    @GET("webhook/bank-statements")
+    suspend fun getBankStatements(@Query("uuid") uuid: String): List<StmtBankAccount>
 }
