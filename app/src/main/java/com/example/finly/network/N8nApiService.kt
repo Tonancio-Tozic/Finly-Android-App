@@ -31,17 +31,36 @@ interface N8nApiService {
     @GET("webhook/dashboard-summary")
     suspend fun getDashboardData(@Query("uuid") uuid: String): DashboardData
 
-    @Headers("Accept: application/json")
-    @GET("webhook/transacciones/")
+    @GET("webhook/transacciones")
     suspend fun getTransactions(@Query("uuid") uuid: String): TransactionsResponse
 
-    // ── Nuevos endpoints para estados de cuenta ──────
-    @GET("webhook/bank-statements")
-    suspend fun getBankStatements(@Query("uuid") uuid: String): List<StmtBankAccount>
+    @GET("webhook/bancos")
+    suspend fun getBancos(@Query("uuid") uuid: String): List<StmtBankFlatItem>
 
     @GET("webhook/credit-card-statements")
     suspend fun getCreditCardStatements(@Query("uuid") uuid: String): List<StmtCreditCard>
 
     @GET("webhook/cash-transactions")
     suspend fun getCashTransactions(@Query("uuid") uuid: String): List<CashTransaction>
+
+    @POST("webhook/movimientos")
+    suspend fun saveCashTransaction(@Query("uuid") uuid: String, @Body transaction: CashTransaction): SaveResponse
+
+    @GET("webhook/subscriptions")
+    suspend fun getSubscriptions(@Query("uuid") uuid: String): List<Suscripcion>
+
+    @POST("webhook/subscriptions")
+    suspend fun saveSubscription(@Query("uuid") uuid: String, @Body subscription: Suscripcion): SaveResponse
+
+    @GET("webhook/reminders")
+    suspend fun getReminders(@Query("uuid") uuid: String): List<Recordatorio>
+
+    @POST("webhook/reminders")
+    suspend fun saveReminder(@Query("uuid") uuid: String, @Body reminder: Recordatorio): SaveResponse
+
+    @POST("webhook/bank-accounts")
+    suspend fun saveBankAccount(@Query("uuid") uuid: String, @Body account: BankAccount): SaveResponse
+
+    @POST("webhook/credit-cards")
+    suspend fun saveCreditCard(@Query("uuid") uuid: String, @Body card: CreditCard): SaveResponse
 }
