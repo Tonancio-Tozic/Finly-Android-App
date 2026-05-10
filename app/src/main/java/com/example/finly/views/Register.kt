@@ -54,6 +54,7 @@ fun RegisterView(
     var agent_ai        by rememberSaveable { mutableStateOf("Serio") }
     var subirEstados    by rememberSaveable { mutableStateOf(false) }
     var selectedFiles   by remember { mutableStateOf<List<Uri>>(emptyList()) }
+    var aceptaTerminos  by rememberSaveable { mutableStateOf(false) }
     var currentStep     by rememberSaveable { mutableIntStateOf(1) }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
     var isEmailError    by remember { mutableStateOf(false) }
@@ -249,6 +250,15 @@ fun RegisterView(
 
                     Spacer(modifier = Modifier.height(24.dp))
 
+                    // Términos y condiciones — solo en paso 3
+                    if (currentStep == 3) {
+                        TerminosYCondiciones(
+                            aceptado  = aceptaTerminos,
+                            onToggle  = { aceptaTerminos = it }
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+
                     // Botones navegación
                     Row(
                         modifier              = Modifier.fillMaxWidth(),
@@ -315,14 +325,18 @@ fun RegisterView(
                                             currentStep++
                                         }
                                     } else {
-                                        viewModel.registrarse(
-                                            nombres         = name,
-                                            apellidos       = lastname,
-                                            correo          = emailUsuario,
-                                            password        = password,
-                                            personalityName = agent_ai,
-                                            fileUris        = if (subirEstados) selectedFiles else emptyList()
-                                        )
+                                        if (!aceptaTerminos) {
+                                            viewModel.errorMessage = "Debes aceptar los términos y condiciones"
+                                        } else {
+                                            viewModel.registrarse(
+                                                nombres         = name,
+                                                apellidos       = lastname,
+                                                correo          = emailUsuario,
+                                                password        = password,
+                                                personalityName = agent_ai,
+                                                fileUris        = if (subirEstados) selectedFiles else emptyList()
+                                            )
+                                        }
                                     }
                                 },
                             contentAlignment = Alignment.Center
@@ -921,6 +935,192 @@ fun RegisterField(
                     color      = Color(0xFFFF4757)
                 )
             }) else null
+        )
+    }
+}
+
+@Composable
+fun TerminosYCondiciones(
+    aceptado : Boolean,
+    onToggle : (Boolean) -> Unit
+) {
+    var mostrarDialog by remember { mutableStateOf(false) }
+
+    // ── Dialog con los términos ───────────────────────
+    if (mostrarDialog) {
+        AlertDialog(
+            onDismissRequest = { mostrarDialog = false },
+            containerColor   = DarkPrimaryContainer,
+            shape            = RoundedCornerShape(24.dp),
+            title            = {
+                Text(
+                    text       = "Términos y condiciones",
+                    fontFamily = FrostyFreshFontFamily,
+                    fontSize   = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color      = DarkOnBackground
+                )
+            },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState())
+                ) {
+                    TerminosSeccion(
+                        titulo  = "1. Uso de la aplicación",
+                        cuerpo  = "Finly es una aplicación de gestión financiera personal. Al registrarte, aceptas usar la plataforma únicamente para fines personales y legales relacionados con el control de tus finanzas."
+                    )
+                    TerminosSeccion(
+                        titulo  = "2. Privacidad de datos",
+                        cuerpo  = "Tus datos financieros son confidenciales. Finly no comparte tu información con terceros sin tu consentimiento. Los estados de cuenta que subas se usan exclusivamente para personalizar tu experiencia con la IA."
+                    )
+                    TerminosSeccion(
+                        titulo  = "3. Inteligencia artificial",
+                        cuerpo  = "Las recomendaciones de Finly AI son orientativas y no constituyen asesoría financiera profesional. Siempre consulta a un experto antes de tomar decisiones financieras importantes."
+                    )
+                    TerminosSeccion(
+                        titulo  = "4. Seguridad",
+                        cuerpo  = "Eres responsable de mantener la confidencialidad de tu contraseña. Finly no se hace responsable por accesos no autorizados derivados del uso negligente de tus credenciales."
+                    )
+                    TerminosSeccion(
+                        titulo  = "5. Modificaciones",
+                        cuerpo  = "Finly se reserva el derecho de actualizar estos términos. Te notificaremos de cambios importantes a través de la aplicación."
+                    )
+                }
+            },
+            confirmButton = {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(Color(0xFF0866FF), Color(0xFF85B7EB))
+                            )
+                        )
+                        .clickable {
+                            onToggle(true)
+                            mostrarDialog = false
+                        }
+                        .padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text       = "Aceptar y continuar",
+                        fontFamily = FrostyFreshFontFamily,
+                        fontSize   = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color      = Color.White
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { mostrarDialog = false }) {
+                    Text(
+                        text       = "Cerrar",
+                        fontFamily = FrostyFreshFontFamily,
+                        fontSize   = 13.sp,
+                        color      = DarkOnSurfaceVariant.copy(alpha = 0.6f)
+                    )
+                }
+            }
+        )
+    }
+
+    // ── Row del checkbox ──────────────────────────────
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(
+                if (aceptado) Color(0xFF0866FF).copy(alpha = 0.08f)
+                else DarkPrimaryContainer.copy(alpha = 0.5f)
+            )
+            .border(
+                width = 1.dp,
+                color = if (aceptado) Color(0xFF85B7EB).copy(alpha = 0.4f)
+                        else DarkOutline.copy(alpha = 0.2f),
+                shape = RoundedCornerShape(16.dp)
+            )
+            .padding(14.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier          = Modifier.fillMaxWidth()
+        ) {
+            // Checkbox custom
+            Box(
+                modifier = Modifier
+                    .size(22.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(
+                        if (aceptado)
+                            Brush.linearGradient(listOf(Color(0xFF0866FF), Color(0xFF85B7EB)))
+                        else
+                            Brush.linearGradient(
+                                listOf(DarkBackground.copy(alpha = 0.5f), DarkBackground.copy(alpha = 0.5f))
+                            )
+                    )
+                    .border(
+                        1.dp,
+                        if (aceptado) Color.Transparent else DarkOutline.copy(alpha = 0.4f),
+                        RoundedCornerShape(6.dp)
+                    )
+                    .clickable { onToggle(!aceptado) },
+                contentAlignment = Alignment.Center
+            ) {
+                if (aceptado) {
+                    Icon(
+                        Icons.Filled.Check,
+                        null,
+                        tint     = Color.White,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            // Texto con enlace
+            Row(
+                modifier          = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text       = "He leído y acepto los ",
+                    fontFamily = FrostyFreshFontFamily,
+                    fontSize   = 13.sp,
+                    color      = DarkOnSurfaceVariant.copy(alpha = 0.8f)
+                )
+                Text(
+                    text       = "términos y condiciones",
+                    fontFamily = FrostyFreshFontFamily,
+                    fontSize   = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color      = Color(0xFF85B7EB),
+                    modifier   = Modifier.clickable { mostrarDialog = true }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun TerminosSeccion(titulo: String, cuerpo: String) {
+    Column(modifier = Modifier.padding(bottom = 16.dp)) {
+        Text(
+            text       = titulo,
+            fontFamily = FrostyFreshFontFamily,
+            fontSize   = 13.sp,
+            fontWeight = FontWeight.Bold,
+            color      = Color(0xFF85B7EB)
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text       = cuerpo,
+            fontFamily = FrostyFreshFontFamily,
+            fontSize   = 12.sp,
+            color      = DarkOnSurfaceVariant.copy(alpha = 0.8f),
+            lineHeight = 18.sp
         )
     }
 }
