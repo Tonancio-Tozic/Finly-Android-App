@@ -11,41 +11,26 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.finly.ui.theme.*
 import com.example.finly.utils.FrostyFreshFontFamily
-
-data class Ingreso(
-    val monto: Double,
-    val descripcion: String,
-    val fecha: String
-)
+import com.example.finly.viewModels.ManualEntryViewModel
 
 @Composable
-fun IngresosListView(navController: NavController) {
-
-    val ingresos = listOf(
-        Ingreso(400.0, "Tanda", "2026-04-02"),
-        Ingreso(100.0, "Pago de Nita", "2026-03-23"),
-        Ingreso(10.0, "Pago de Andrea", "2026-03-22"),
-        Ingreso(60.0, "Pago de Juan", "2026-03-15"),
-        Ingreso(300.0, "Pago de rifa", "2026-03-08"),
-        Ingreso(300.0, "Pago de rifa", "2026-03-08"),
-        Ingreso(300.0, "Pago de rifa", "2026-03-08"),
-        Ingreso(300.0, "Pago de rifa", "2026-03-08"),
-        Ingreso(300.0, "Pago de rifa", "2026-03-08"),
-        Ingreso(300.0, "Pago de rifa", "2026-03-08"),
-        Ingreso(300.0, "Pago de rifa", "2026-03-08"),
-        Ingreso(300.0, "Pago de rifa", "2026-03-08"),
-        Ingreso(300.0, "Pago de rifa", "2026-03-08"),
-        Ingreso(300.0, "Pago de rifa", "2026-03-08")
-    )
+fun IngresosListView(
+    navController: NavController,
+    viewModel: ManualEntryViewModel = viewModel()
+) {
+    LaunchedEffect(Unit) { viewModel.loadAll() }
+    val ingresos = viewModel.ingresos
 
     Box(
         modifier = Modifier
@@ -128,7 +113,7 @@ fun IngresosListView(navController: NavController) {
 }
 
 @Composable
-fun IngresoItem(ingreso: Ingreso) {
+fun IngresoItem(ingreso: com.example.finly.data.DetailedTransaction) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -145,7 +130,7 @@ fun IngresoItem(ingreso: Ingreso) {
             ) {
                 Text(
                     fontFamily = FrostyFreshFontFamily,
-                    text = "$${ingreso.monto.toInt()}",
+                    text = ingreso.amountFormatted ?: "$${ingreso.amount?.toInt() ?: 0}",
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
                     style = TextStyle(color = DarkOnBackground)
@@ -153,7 +138,7 @@ fun IngresoItem(ingreso: Ingreso) {
 
                 Text(
                     fontFamily = FrostyFreshFontFamily,
-                    text = ingreso.fecha,
+                    text = ingreso.date ?: "",
                     fontSize = 12.sp,
                     style = TextStyle(color = DarkOnSurfaceVariant)
                 )
@@ -163,7 +148,7 @@ fun IngresoItem(ingreso: Ingreso) {
 
             Text(
                 fontFamily = FrostyFreshFontFamily,
-                text = ingreso.descripcion,
+                text = ingreso.merchant ?: ingreso.description ?: "",
                 fontSize = 14.sp,
                 style = TextStyle(color = DarkOnSurfaceVariant)
             )

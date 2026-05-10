@@ -2,44 +2,26 @@ package com.example.finly.views
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material3.Button
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.finly.components.AppOutlinedTextField
 import com.example.finly.ui.theme.DarkOnBackground
 import com.example.finly.ui.theme.FinlyTheme
 import com.example.finly.utils.FrostyFreshFontFamily
+import com.example.finly.viewModels.ManualEntryViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -47,16 +29,18 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SuscripcionesView(navController: NavController) {
+fun SuscripcionesView(
+    navController: NavController,
+    viewModel: ManualEntryViewModel = viewModel()
+) {
     var nombre by rememberSaveable { mutableStateOf("") }
     var monto by rememberSaveable { mutableStateOf("") }
     var frecuencia by rememberSaveable { mutableStateOf("") }
     var fechaCobro by rememberSaveable { mutableStateOf("") }
     var descripcion by rememberSaveable { mutableStateOf("") }
 
-
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    var isLoading by remember { mutableStateOf(false) }
+    val errorMessage = viewModel.errorMessage
+    val isLoading = viewModel.isLoading
 
     // Estado para controlar el DatePicker
     var showDatePicker by remember { mutableStateOf(false) }
@@ -191,34 +175,32 @@ fun SuscripcionesView(navController: NavController) {
             // BOTÓN
             Button(
                 onClick = {
-                    if (nombre.isBlank() || monto.isBlank() || frecuencia.isBlank() || fechaCobro.isBlank() || descripcion.isBlank()) {
-                        errorMessage = "Todos los campos son obligatorios"
+                    val amountVal = monto.toDoubleOrNull()
+                    if (amountVal == null) {
+                        viewModel.errorMessage = "Monto inválido"
+                        return@Button
+                    }
+                    if (nombre.isBlank() || frecuencia.isBlank() || fechaCobro.isBlank()) {
+                        viewModel.errorMessage = "Campos obligatorios"
                         return@Button
                     }
 
-                    if (monto.toDoubleOrNull() == null) {
-                        errorMessage = "El monto debe ser numérico"
-                        return@Button
-                    }
-
-                    isLoading = true
-                    println("Nombre: $nombre, Monto: $monto, Frecuencia: $frecuencia, Fecha: $fechaCobro, Desc: $descripcion")
-                    isLoading = false
-
-                    nombre = ""
-                    monto = ""
-                    frecuencia = ""
-                    fechaCobro = ""
-                    descripcion = ""
-
-
-                    errorMessage = null
+                    viewModel.saveSubscription(
+                        nombre = nombre,
+                        monto = amountVal,
+                        frecuencia = frecuencia,
+                        fecha = fechaCobro,
+                        desc = descripcion,
+                        onComplete = {
+                            navController.popBackStack()
+                        }
+                    )
                 },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
                 enabled = !isLoading
             ) {
-                Text(if (isLoading) "Guardando..." else "Guardar gasto")
+                Text(if (isLoading) "Guardando..." else "Guardar suscripción")
             }
         }
     }

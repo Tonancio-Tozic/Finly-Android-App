@@ -109,10 +109,14 @@ fun EstadisticasView(
                     textAlign = TextAlign.Center
                 )
                 data != null  -> {
-                    val transactions  = data.transactions ?: emptyList()
-                    val expenses      = transactions.filter { it.type == "expense" }
-                    val incomes       = transactions.filter { it.type == "income" }
-                    val payments      = transactions.filter { it.type == "payment" }
+                    // Filtramos transacciones válidas
+                    val validTransactions = (data.transactions ?: emptyList()).filter { 
+                        it.amount != null && it.amount != 0.0 && !it.amountFormatted.isNullOrEmpty() && !it.amountFormatted.contains("NaN")
+                    }
+                    
+                    val expenses      = validTransactions.filter { it.type == "expense" || it.tipoMovimiento == "gasto" }
+                    val incomes       = validTransactions.filter { it.type == "income" || it.tipoMovimiento == "ingreso" }
+                    val payments      = validTransactions.filter { it.type == "payment" }
 
                     val totalExpenses = expenses.sumOf { kotlin.math.abs(it.amount ?: 0.0) }
                     val totalIncome   = incomes.sumOf { it.amount ?: 0.0 }

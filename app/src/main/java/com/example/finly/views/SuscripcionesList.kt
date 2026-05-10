@@ -2,71 +2,35 @@ package com.example.finly.views
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import com.example.finly.ui.theme.DarkOnBackground
-import com.example.finly.ui.theme.DarkOnPrimary
-import com.example.finly.ui.theme.DarkOnSurfaceVariant
-import com.example.finly.ui.theme.DarkPrimary
-import com.example.finly.ui.theme.DarkPrimaryContainer
-import com.example.finly.ui.theme.DarkSurfaceVariant
-import com.example.finly.ui.theme.FinlyTheme
+import com.example.finly.ui.theme.*
 import com.example.finly.utils.FrostyFreshFontFamily
-
-
-// 1. Corregimos el nombre de la data class para que sea coherente
-data class Suscripciones(
-    val nombre: String,
-    val monto: Double,
-    val frecuencia: String,
-    val fechaCobro: String,
-    val descripcion: String
-
-)
+import com.example.finly.viewModels.ManualEntryViewModel
 
 @Composable
-fun SuscripcionesListView (navController: NavController) {
-    val suscripciones = listOf(
-        Suscripciones(nombre = "HBO", monto = 400.0, frecuencia = "Mensual", fechaCobro = "2026-04-02", descripcion = "pago de hbo"),
-        Suscripciones(nombre = "Suscripción 1", monto = 400.0, frecuencia = "Mensual", fechaCobro = "2026-04-02", descripcion = "Descripción de la suscripción 1"),
-        Suscripciones(nombre = "Suscripción 1", monto = 400.0, frecuencia = "Mensual", fechaCobro = "2026-04-02", descripcion = "Descripción de la suscripción 1"),
-        Suscripciones(nombre = "Suscripción 1", monto = 400.0, frecuencia = "Mensual", fechaCobro = "2026-04-02", descripcion = "Descripción de la suscripción 1"),
-        Suscripciones(nombre = "Suscripción 1", monto = 400.0, frecuencia = "Mensual", fechaCobro = "2026-04-02", descripcion = "Descripción de la suscripción 1"),
-        Suscripciones(nombre = "Suscripción 1", monto = 400.0, frecuencia = "Mensual", fechaCobro = "2026-04-02", descripcion = "Descripción de la suscripción 1"),
-        Suscripciones(nombre = "Suscripción 1", monto = 400.0, frecuencia = "Mensual", fechaCobro = "2026-04-02", descripcion = "Descripción de la suscripción 1"),
-        Suscripciones(nombre = "Suscripción 1", monto = 400.0, frecuencia = "Mensual", fechaCobro = "2026-04-02", descripcion = "Descripción de la suscripción 1"),
-        Suscripciones(nombre = "Suscripción 1", monto = 400.0, frecuencia = "Mensual", fechaCobro = "2026-04-02", descripcion = "Descripción de la suscripción 1")
-
-    )
+fun SuscripcionesListView (
+    navController: NavController,
+    viewModel: ManualEntryViewModel = viewModel()
+) {
+    LaunchedEffect(Unit) { viewModel.loadAll() }
+    val suscripciones = viewModel.suscripciones
 
     Box(
         modifier = Modifier
@@ -110,8 +74,8 @@ fun SuscripcionesListView (navController: NavController) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(bottom = 120.dp)
             ) {
-                items(suscripciones) { suscripciones ->
-                    SuscripcionesItem(suscripciones)
+                items(suscripciones) { sub ->
+                    SuscripcionesItem(sub)
                 }
             }
         }
@@ -148,10 +112,8 @@ fun SuscripcionesListView (navController: NavController) {
     }
 }
 
-
-
 @Composable
-fun SuscripcionesItem(suscripciones: Suscripciones) {
+fun SuscripcionesItem(sub: com.example.finly.data.Suscripcion) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -167,7 +129,7 @@ fun SuscripcionesItem(suscripciones: Suscripciones) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "$${suscripciones.monto.toInt()}",
+                    text = "$${sub.monto.toInt()}",
                     fontFamily = FrostyFreshFontFamily,
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
@@ -175,7 +137,7 @@ fun SuscripcionesItem(suscripciones: Suscripciones) {
                 )
 
                 Text(
-                    text = suscripciones.fechaCobro,
+                    text = sub.fechaCobro,
                     fontFamily = FrostyFreshFontFamily,
                     fontSize = 12.sp,
                     style = TextStyle(color = DarkOnSurfaceVariant)
@@ -185,14 +147,14 @@ fun SuscripcionesItem(suscripciones: Suscripciones) {
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = suscripciones.nombre,
+                text = sub.nombre,
                 fontFamily = FrostyFreshFontFamily,
                 fontSize = 14.sp,
                 style = TextStyle(color = DarkOnSurfaceVariant)
             )
 
              Text(
-                 text = suscripciones.frecuencia,
+                 text = sub.frecuencia,
                  fontFamily = FrostyFreshFontFamily,
                  fontSize = 14.sp,
                  style = TextStyle(color = DarkOnSurfaceVariant)

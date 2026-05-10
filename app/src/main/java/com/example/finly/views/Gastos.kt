@@ -15,26 +15,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.finly.components.AppOutlinedTextField
 import com.example.finly.ui.theme.DarkOnBackground
 import com.example.finly.ui.theme.FinlyTheme
-import com.example.finly.ui.theme.OneSliceFontFamily // Fuente correcta
+import com.example.finly.ui.theme.OneSliceFontFamily
+import com.example.finly.viewModels.ManualEntryViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GastosView(navController: NavController){
-
+fun GastosView(
+    navController: NavController,
+    viewModel: ManualEntryViewModel = viewModel()
+) {
     var monto by rememberSaveable { mutableStateOf("") }
     var descripcion by rememberSaveable { mutableStateOf("") }
     var categoria by rememberSaveable { mutableStateOf("") }
     var fecha by rememberSaveable { mutableStateOf("") }
 
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    var isLoading by remember { mutableStateOf(false) }
+    val errorMessage = viewModel.errorMessage
+    val isLoading = viewModel.isLoading
 
     var showDatePicker by remember { mutableStateOf(false) }
     val datePickerState = rememberDatePickerState()
@@ -92,7 +96,7 @@ fun GastosView(navController: NavController){
             Spacer(modifier = Modifier.height(80.dp))
 
             Text(
-                fontFamily = OneSliceFontFamily, // Corregido
+                fontFamily = OneSliceFontFamily,
                 text = "Registrar Gasto",
                 fontSize = 28.sp,
                 style = TextStyle(color = MaterialTheme.colorScheme.onBackground)
@@ -102,9 +106,10 @@ fun GastosView(navController: NavController){
 
             errorMessage?.let {
                 Text(
-                    fontFamily = OneSliceFontFamily, // Corregido
                     text = it,
-                    color = MaterialTheme.colorScheme.error
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
 
@@ -140,7 +145,7 @@ fun GastosView(navController: NavController){
                         label = "Fecha",
                         modifier = Modifier.fillMaxWidth(),
                         readOnly = true,
-                        enabled = false, // Ahora sí reconocido
+                        enabled = false,
                         trailingIcon = {
                             Icon(
                                 imageVector = Icons.Default.CalendarMonth,
@@ -156,25 +161,26 @@ fun GastosView(navController: NavController){
 
             Button(
                 onClick = {
-                    if (monto.isBlank() || descripcion.isBlank() || fecha.isBlank()) {
-                        errorMessage = "Todos los campos son obligatorios"
+                    val amountVal = monto.toDoubleOrNull()
+                    if (amountVal == null) {
+                        viewModel.setManualError("Monto inválido")
+                        return@Button
+                    }
+                    if (descripcion.isBlank() || fecha.isBlank()) {
+                        viewModel.setManualError("Campos obligatorios")
                         return@Button
                     }
 
-                    if (monto.toDoubleOrNull() == null) {
-                        errorMessage = "El monto debe ser numérico"
-                        return@Button
-                    }
-
-                    isLoading = true
-                    // TODO: Lógica de guardado
-                    isLoading = false
-
-                    monto = ""
-                    descripcion = ""
-                    categoria = ""
-                    fecha = ""
-                    errorMessage = null
+                    viewModel.saveCashTransaction(
+                        amount = amountVal,
+                        desc = descripcion,
+                        cat = if (categoria.isBlank()) "otros" else categoria,
+                        date = fecha,
+                        type = "gasto",
+                        onComplete = {
+                            navController.popBackStack()
+                        }
+                    )
                 },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),

@@ -15,24 +15,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.finly.components.AppOutlinedTextField
 import com.example.finly.ui.theme.DarkOnBackground
 import com.example.finly.ui.theme.FinlyTheme
 import com.example.finly.utils.FrostyFreshFontFamily
+import com.example.finly.viewModels.ManualEntryViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun IngresosView(navController: NavController) {
+fun IngresosView(
+    navController: NavController,
+    viewModel: ManualEntryViewModel = viewModel()
+) {
 
     var monto by rememberSaveable { mutableStateOf("") }
     var descripcion by rememberSaveable { mutableStateOf("") }
     var fecha by rememberSaveable { mutableStateOf("") }
 
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    var isLoading by remember { mutableStateOf(false) }
+    val errorMessage = viewModel.errorMessage
+    val isLoading = viewModel.isLoading
 
     // Estado para controlar el DatePicker
     var showDatePicker by remember { mutableStateOf(false) }
@@ -105,7 +110,9 @@ fun IngresosView(navController: NavController) {
             errorMessage?.let {
                 Text(
                     text = it,
-                    color = MaterialTheme.colorScheme.error
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
 
@@ -153,24 +160,26 @@ fun IngresosView(navController: NavController) {
             // BOTÓN
             Button(
                 onClick = {
-                    if (monto.isBlank() || descripcion.isBlank() || fecha.isBlank()) {
-                        errorMessage = "Todos los campos son obligatorios"
+                    val amountVal = monto.toDoubleOrNull()
+                    if (amountVal == null) {
+                        viewModel.setManualError("Monto inválido")
+                        return@Button
+                    }
+                    if (descripcion.isBlank() || fecha.isBlank()) {
+                        viewModel.setManualError("Campos obligatorios")
                         return@Button
                     }
 
-                    if (monto.toDoubleOrNull() == null) {
-                        errorMessage = "El monto debe ser numérico"
-                        return@Button
-                    }
-
-                    isLoading = true
-                    println("Monto: $monto, Desc: $descripcion, Fecha: $fecha")
-                    isLoading = false
-
-                    monto = ""
-                    descripcion = ""
-                    fecha = ""
-                    errorMessage = null
+                    viewModel.saveCashTransaction(
+                        amount = amountVal,
+                        desc = descripcion,
+                        cat = "ingreso", // Categoría por defecto para ingresos manuales
+                        date = fecha,
+                        type = "ingreso",
+                        onComplete = {
+                            navController.popBackStack()
+                        }
+                    )
                 },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),

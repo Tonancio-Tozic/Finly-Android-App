@@ -2,18 +2,7 @@ package com.example.finly.views
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,32 +11,25 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.finly.ui.theme.*
 import com.example.finly.utils.FrostyFreshFontFamily
-
-
-// 1. Definición de la data class
-data class Recordatorio(
-    val titulo: String,
-    val fecha: String,
-    val tipo: String
-)
+import com.example.finly.viewModels.ManualEntryViewModel
 
 @Composable
-fun RecordatoriosListView(navController: NavController) {
-
-    val listaRecordatorios = listOf(
-        Recordatorio(titulo = "Pagar HBO", fecha = "2026-04-02", tipo = "Mensual"),
-        Recordatorio(titulo = "Suscripción Gym", fecha = "2026-03-23", tipo = "Mensual"),
-        Recordatorio(titulo = "Seguro Auto", fecha = "2026-05-10", tipo = "Anual")
-    )
+fun RecordatoriosListView(
+    navController: NavController,
+    viewModel: ManualEntryViewModel = viewModel()
+) {
+    LaunchedEffect(Unit) { viewModel.loadAll() }
+    val listaRecordatorios = viewModel.recordatorios
 
     Box(
         modifier = Modifier
@@ -127,7 +109,7 @@ fun RecordatoriosListView(navController: NavController) {
 }
 
 @Composable
-fun RecordatoriosItem(recordatorio: Recordatorio) {
+fun RecordatoriosItem(recordatorio: com.example.finly.data.Recordatorio) {
     Box(
         modifier = Modifier
             .fillMaxWidth()

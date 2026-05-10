@@ -10,46 +10,35 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CreditCard
-import androidx.compose.material.icons.filled.Style
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.finly.ui.theme.*
 import com.example.finly.utils.FrostyFreshFontFamily
-
-data class Tarjeta(
-    val titular: String,
-    val nombreBanco: String,
-    val numeroTarjeta: String,
-    val claveInterbancaria: String,
-    val tipo: String
-)
+import com.example.finly.viewModels.DashboardViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TarjetasListView(navController: NavController) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val sessionManager = remember { com.example.finly.utils.SessionManager(context) }
-    val realName = sessionManager.getUserName()
+fun TarjetasListView(
+    navController: NavController,
+    viewModel: DashboardViewModel = viewModel()
+) {
+    LaunchedEffect(Unit) { viewModel.loadDashboardData() }
+
+    val bankAccounts = viewModel.dashboardData?.bankAccounts ?: emptyList()
+    val creditCards  = viewModel.dashboardData?.creditCards ?: emptyList()
+    val isLoading    = viewModel.isLoading
+    val error        = viewModel.errorMessage
     
     var selectedTab by remember { mutableIntStateOf(2) }
-
-    val tarjetas = listOf(
-        Tarjeta(titular = realName, nombreBanco = "Banco de México", numeroTarjeta = "**** **** **** 1234",
-            claveInterbancaria = "1234567890", tipo = "Crédito"),
-        Tarjeta(titular = realName, nombreBanco = "Banco de México", numeroTarjeta = "**** **** **** 5678",
-            claveInterbancaria = "0987654321", tipo = "Débito"),
-        Tarjeta(titular = realName, nombreBanco = "Finly Bank", numeroTarjeta = "**** **** **** 9999",
-            claveInterbancaria = "1122334455", tipo = "Crédito")
-    )
 
     Scaffold(
         topBar = {
@@ -63,7 +52,7 @@ fun TarjetasListView(navController: NavController) {
                             color      = DarkOnBackground
                         )
                         Text(
-                            text       = "Administra tus métodos de pago",
+                            text       = "Cuentas y plásticos registrados",
                             fontFamily = FrostyFreshFontFamily,
                             fontSize   = 14.sp,
                             color      = DarkOnSurfaceVariant.copy(alpha = 0.8f)
@@ -83,7 +72,7 @@ fun TarjetasListView(navController: NavController) {
         bottomBar = {
             FinlyBottomNavBar(
                 navController = navController,
-                selectedTab = selectedTab,
+                selectedTab   = selectedTab,
                 onTabSelected = { selectedTab = it }
             )
         },
@@ -94,68 +83,77 @@ fun TarjetasListView(navController: NavController) {
                 .fillMaxSize()
                 .background(FinlyTheme.gradients.mainBackground)
                 .padding(innerPadding)
-                .padding(horizontal = 20.dp)
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                Spacer(modifier = Modifier.height(16.dp))
-
+            if (isLoading) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center), color = DarkPrimary)
+            } else if (error != null) {
+                Text(text = error, color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Center).padding(20.dp))
+            } else if (bankAccounts.isEmpty() && creditCards.isEmpty()) {
+                Text("No hay tarjetas registradas", modifier = Modifier.align(Alignment.Center), color = DarkOnSurfaceVariant)
+            } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    contentPadding = PaddingValues(bottom = 100.dp)
+                    contentPadding = PaddingValues(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    items(tarjetas) { tarjeta ->
-                        TarjetaVisualItem(tarjeta)
+                    items(bankAccounts) { account ->
+                        TarjetaItem(
+                            titular = viewModel.dashboardData?.user?.name ?: "Titular",
+                            banco = account.name,
+                            numero = "**** ****", // Oculto por seguridad
+                            tipo = "Débito",
+                            balance = account.balance,
+                            currency = account.currency
+                        )
                     }
+                    items(creditCards) { card ->
+                        TarjetaItem(
+                            titular = viewModel.dashboardData?.user?.name ?: "Titular",
+                            banco = card.name,
+                            numero = "**** ****",
+                            tipo = "Crédito",
+                            balance = card.balance,
+                            currency = "MXN"
+                        )
+                    }
+                    
+                    item { Spacer(modifier = Modifier.height(80.dp)) }
                 }
             }
 
-            // Botón AGREGAR
+            // Botón flotante para agregar
             Button(
                 onClick = { navController.navigate("tarjetas_route") },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(bottom = 16.dp, end = 8.dp)
-                    .height(54.dp),
-                shape = RoundedCornerShape(20.dp),
-                elevation = ButtonDefaults.buttonElevation(8.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = DarkPrimary,
-                    contentColor = DarkOnPrimary
-                ),
-                contentPadding = PaddingValues(horizontal = 24.dp)
+                    .padding(24.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = DarkPrimary)
             ) {
-                Icon(imageVector = Icons.Default.Add, contentDescription = null)
+                Icon(Icons.Default.Add, null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    "Agregar tarjeta",
-                    fontFamily = FrostyFreshFontFamily,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                Text("AGREGAR", fontWeight = FontWeight.Bold)
             }
         }
     }
 }
 
 @Composable
-fun TarjetaVisualItem(tarjeta: Tarjeta) {
-    val isCredit = tarjeta.tipo.contains("Crédito", ignoreCase = true)
-    val cardGradient = if (isCredit) {
-        Brush.linearGradient(listOf(Color(0xFF0866FF), Color(0xFF85B7EB)))
-    } else {
-        Brush.linearGradient(listOf(Color(0xFF08508F), Color(0xFF185FA5)))
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(180.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .background(cardGradient)
-            .padding(24.dp)
+fun TarjetaItem(
+    titular: String,
+    banco: String,
+    numero: String,
+    tipo: String,
+    balance: Double,
+    currency: String
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = DarkSurfaceVariant.copy(alpha = 0.35f),
+        border = androidx.compose.foundation.BorderStroke(1.dp, DarkOutline.copy(alpha = 0.1f))
     ) {
-        Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
+        Column(modifier = Modifier.padding(20.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -163,72 +161,46 @@ fun TarjetaVisualItem(tarjeta: Tarjeta) {
             ) {
                 Column {
                     Text(
-                        text = tarjeta.nombreBanco,
+                        text = banco,
                         fontFamily = FrostyFreshFontFamily,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = DarkOnBackground
                     )
                     Text(
-                        text = tarjeta.tipo,
+                        text = tipo,
                         fontFamily = FrostyFreshFontFamily,
-                        fontSize = 14.sp,
-                        color = Color.White.copy(alpha = 0.8f)
+                        fontSize = 12.sp,
+                        color = DarkPrimary
                     )
                 }
-                Icon(
-                    imageVector = Icons.Default.Style,
-                    contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.9f),
-                    modifier = Modifier.size(32.dp)
-                )
+                Icon(Icons.Default.CreditCard, null, tint = DarkPrimary, modifier = Modifier.size(32.dp))
             }
-
+            
+            Spacer(modifier = Modifier.height(20.dp))
+            
             Text(
-                text = tarjeta.numeroTarjeta,
+                text = numero,
                 fontFamily = FrostyFreshFontFamily,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-                letterSpacing = 2.sp
+                fontSize = 20.sp,
+                letterSpacing = 2.sp,
+                color = DarkOnBackground
             )
-
+            
+            Spacer(modifier = Modifier.height(12.dp))
+            
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Bottom
             ) {
                 Column {
-                    Text(
-                        text = "Titular",
-                        fontFamily = FrostyFreshFontFamily,
-                        fontSize = 12.sp,
-                        color = Color.White.copy(alpha = 0.7f)
-                    )
-                    Text(
-                        text = tarjeta.titular,
-                        fontFamily = FrostyFreshFontFamily,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White
-                    )
+                    Text("Titular", fontSize = 10.sp, color = DarkOnSurfaceVariant)
+                    Text(titular, fontFamily = FrostyFreshFontFamily, fontSize = 14.sp, color = DarkOnBackground)
                 }
-                
-                // Simulación de logo de red (Visa/Mastercard)
-                Box(
-                    modifier = Modifier
-                        .size(50.dp, 30.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(Color.White.copy(alpha = 0.2f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = if(isCredit) "Visa" else "Master",
-                        fontFamily = FrostyFreshFontFamily,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Color.White
-                    )
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("Saldo", fontSize = 10.sp, color = DarkOnSurfaceVariant)
+                    Text("$${"%.2f".format(balance)} $currency", fontFamily = OneSliceFontFamily, fontSize = 20.sp, color = DarkOnBackground)
                 }
             }
         }

@@ -226,7 +226,7 @@ fun DashboardView(
                     val mainAccount   = data.bankAccounts.firstOrNull()
                     val balance       = mainAccount?.balance ?: 0.0
                     val currency      = mainAccount?.currency ?: "MXN"
-                    val income        = data.summary?.totalIncome ?: data.financialProfile.monthlyIncome
+                    val income        = data.summary?.totalIncome ?: data.financialProfile?.monthlyIncome ?: 0.0
                     val totalExpenses = data.summary?.totalExpenses ?: 0.0
                     val net           = income - totalExpenses
 
@@ -235,7 +235,7 @@ fun DashboardView(
                         .sortedByDescending { it.date ?: it.transactionDate ?: "" }
 
                     val byCategory = allTransactions
-                        .filter { it.direction == "out" || it.direction == "expense" || it.direction == "charge" }
+                        .filter { it.direction == "out" || it.direction == "expense" || it.direction == "charge" || it.direction == "debit" }
                         .groupBy { it.categoryLabel ?: it.category }
                         .mapValues { entry -> entry.value.sumOf { it.amount } }
                         .toList()
@@ -800,7 +800,7 @@ fun RecentTransactionsCard(transactions: List<Transaction>) {
     FinlyCard {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
             transactions.forEachIndexed { index, tx ->
-                val isIncome = tx.direction == "in" || tx.direction == "income"
+                val isIncome = tx.direction == "in" || tx.direction == "income" || tx.direction == "credit"
                 val amtColor = if (isIncome) Color(0xFF4CAF50) else Color(0xFFFF4757)
                 val amtSign  = if (isIncome) "+" else "-"
 
@@ -850,7 +850,7 @@ fun RecentTransactionsCard(transactions: List<Transaction>) {
                             text       = (tx.categoryLabel ?: tx.category)
                                 .lowercase()
                                 .replaceFirstChar { it.uppercase() } +
-                                " · " + (tx.date?.take(10) ?: ""),
+                                " · " + ((tx.transactionDate ?: tx.date)?.take(10) ?: ""),
                             fontFamily = FrostyFreshFontFamily,
                             fontSize   = 11.sp,
                             color      = DarkOnSurfaceVariant.copy(alpha = 0.6f)

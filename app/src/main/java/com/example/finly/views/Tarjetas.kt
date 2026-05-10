@@ -8,7 +8,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -19,14 +18,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.finly.components.AppOutlinedTextField
 import com.example.finly.ui.theme.*
 import com.example.finly.utils.FrostyFreshFontFamily
+import com.example.finly.viewModels.ManualEntryViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TarjetasView(navController: NavController) {
+fun TarjetasView(
+    navController: NavController,
+    viewModel: ManualEntryViewModel = viewModel()
+) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val sessionManager = remember { com.example.finly.utils.SessionManager(context) }
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
@@ -37,8 +41,8 @@ fun TarjetasView(navController: NavController) {
     var claveInterbancaria by rememberSaveable { mutableStateOf("") }
     var tipo by rememberSaveable { mutableStateOf("") }
 
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    var isLoading by remember { mutableStateOf(false) }
+    val errorMessage = viewModel.errorMessage
+    val isLoading = viewModel.isLoading
 
     Scaffold(
         topBar = {
@@ -86,7 +90,7 @@ fun TarjetasView(navController: NavController) {
             ) {
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Vista previa de tarjeta dinámica (opcional pero se ve pro)
+                // Vista previa de tarjeta dinámica
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -165,7 +169,7 @@ fun TarjetasView(navController: NavController) {
 
                 if (errorMessage != null) {
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text(text = errorMessage!!, color = MaterialTheme.colorScheme.error, fontSize = 14.sp)
+                    Text(text = errorMessage, color = MaterialTheme.colorScheme.error, fontSize = 14.sp)
                 }
 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -175,12 +179,20 @@ fun TarjetasView(navController: NavController) {
                     onClick = {
                         focusManager.clearFocus()
                         if (titular.isBlank() || nombreBanco.isBlank() || numeroTarjeta.isBlank() || claveInterbancaria.isBlank() || tipo.isBlank()) {
-                            errorMessage = "Todos los campos son obligatorios"
+                            viewModel.errorMessage = "Campos incompletos"
                             return@Button
                         }
-                        isLoading = true
-                        // Simulación
-                        navController.popBackStack()
+                        
+                        viewModel.saveTarjeta(
+                            titular = titular,
+                            banco = nombreBanco,
+                            numero = numeroTarjeta,
+                            clabe = claveInterbancaria,
+                            tipo = tipo,
+                            onComplete = {
+                                navController.popBackStack()
+                            }
+                        )
                     },
                     modifier = Modifier.fillMaxWidth().height(54.dp),
                     shape = RoundedCornerShape(16.dp),

@@ -18,6 +18,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.finly.viewModels.ManualEntryViewModel
 import com.example.finly.ui.theme.*
 import com.example.finly.utils.FrostyFreshFontFamily
 
@@ -29,19 +32,12 @@ data class Gasto(
 )
 
 @Composable
-fun GastosListView(navController: NavController) {
-
-    val listaGastos = listOf(
-        Gasto(400.0, "Súper semanal", "Alimentación", "2026-04-02"),
-        Gasto(100.0, "Cine", "Entretenimiento", "2026-03-23"),
-        Gasto(400.0, "Súper semanal", "Alimentación", "2026-04-02"),
-        Gasto(100.0, "Cine", "Entretenimiento", "2026-03-23"),
-        Gasto(400.0, "Súper semanal", "Alimentación", "2026-04-02"),
-        Gasto(100.0, "Cine", "Entretenimiento", "2026-03-23"),
-        Gasto(400.0, "Súper semanal", "Alimentación", "2026-04-02"),
-        Gasto(100.0, "Cine", "Entretenimiento", "2026-03-23"),
-        Gasto(300.0, "Gasolina", "Transporte", "2026-03-08")
-    )
+fun GastosListView(
+    navController: NavController,
+    viewModel: ManualEntryViewModel = viewModel()
+) {
+    LaunchedEffect(Unit) { viewModel.loadAll() }
+    val listaGastos = viewModel.gastos
 
     Box(
         modifier = Modifier
@@ -123,7 +119,7 @@ fun GastosListView(navController: NavController) {
 }
 
 @Composable
-fun GastosItem(gasto: Gasto) {
+fun GastosItem(gasto: com.example.finly.data.DetailedTransaction) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -142,7 +138,7 @@ fun GastosItem(gasto: Gasto) {
                 // Usamos headlineMedium para el monto
                 Text(
                     fontFamily = FrostyFreshFontFamily,
-                    text = "$${gasto.monto.toInt()}",
+                    text = gasto.amountFormatted ?: "$${gasto.amount?.toInt() ?: 0}",
                     style = MaterialTheme.typography.headlineMedium.copy(
                         color = DarkOnBackground
                     )
@@ -155,7 +151,7 @@ fun GastosItem(gasto: Gasto) {
                     // Usamos labelSmall para la categoría
                     Text(
                         fontFamily = FrostyFreshFontFamily,
-                        text = gasto.categoria,
+                        text = gasto.categoryLabel ?: gasto.category ?: "Otros",
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         style = MaterialTheme.typography.labelSmall.copy(
                             color = DarkOnSurfaceVariant
@@ -173,7 +169,7 @@ fun GastosItem(gasto: Gasto) {
                 // Usamos bodyLarge para la descripción
                 Text(
                     fontFamily = FrostyFreshFontFamily,
-                    text = gasto.descripcion,
+                    text = gasto.merchant ?: gasto.description ?: "",
                     style = MaterialTheme.typography.bodyLarge.copy(
                         color = DarkOnSurfaceVariant
                     )
@@ -182,7 +178,7 @@ fun GastosItem(gasto: Gasto) {
                 // Usamos labelSmall para la fecha
                 Text(
                     fontFamily = FrostyFreshFontFamily,
-                    text = gasto.fecha,
+                    text = gasto.date ?: "",
                     style = MaterialTheme.typography.labelSmall.copy(
                         color = DarkOnSurfaceVariant.copy(alpha = 0.7f)
                     )
