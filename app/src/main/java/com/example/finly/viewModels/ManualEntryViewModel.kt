@@ -57,13 +57,20 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
                 val all = (transactionsResponse.transactions ?: emptyList()) + 
                           (transactionsResponse.manualTransactions ?: emptyList())
                 
-                // Filtramos solo transacciones válidas (sin NaN y con monto)
+                // Filtramos solo transacciones válidas
+                // Nota: Los manuales a veces no traen amountFormatted aún del n8n, así que somos más flexibles
                 val validTransactions = all.filter { 
-                    it.amount != null && it.amount != 0.0 && !it.amountFormatted.isNullOrEmpty() && !it.amountFormatted.contains("NaN")
+                    val hasAmount = it.amount != null && it.amount != 0.0
+                    val isNotNaN = it.amountFormatted?.contains("NaN") != true
+                    hasAmount && isNotNaN
                 }
 
-                gastos = validTransactions.filter { it.type == "expense" || it.tipoMovimiento == "gasto" }
-                ingresos = validTransactions.filter { it.type == "income" || it.tipoMovimiento == "ingreso" }
+                gastos = validTransactions.filter { 
+                    it.type == "expense" || it.tipoMovimiento == "gasto" || it.direction == "debit" 
+                }
+                ingresos = validTransactions.filter { 
+                    it.type == "income" || it.tipoMovimiento == "ingreso" || it.direction == "credit"
+                }
                 
                 // Estos endpoints podrían no estar listos en n8n, los envolvemos para que no rompan la carga
                 try {
