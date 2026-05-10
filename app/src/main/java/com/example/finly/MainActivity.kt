@@ -45,6 +45,7 @@ fun AppNavigation() {
         composable("stats_route") { EstadisticasView(navController = navController) }
         composable("datos_route") { DatosView(navController = navController) }
         composable("movimientos_route") { MovimientosView(navController = navController) }
+        composable("historial_estados_route") { HistorialEstadosView(navController = navController) }
 
         // Módulo de Gastos
         composable("gastos_route") { GastosView(navController = navController) }

@@ -34,12 +34,13 @@ data class StmtBankPeriod(
     val id: Long,
     @SerializedName("account_id") val accountId: Long,
     @SerializedName("period_uuid") val periodUuid: String,
-    val periodo: String?, // Ej: "Marzo 2024"
+    val periodo: String?,
     @SerializedName("fecha_corte") val fechaCorte: String?,
     @SerializedName("saldo_inicial") val saldoInicial: Double?,
     @SerializedName("saldo_final") val saldoFinal: Double?,
     @SerializedName("total_cargos") val totalCargos: Double?,
-    @SerializedName("total_abonos") val totalAbonos: Double?
+    @SerializedName("total_abonos") val totalAbonos: Double?,
+    @SerializedName("created_at") val createdAt: String? = null
 )
 
 data class StmtBankTransaction(
@@ -50,7 +51,8 @@ data class StmtBankTransaction(
     val amount: Double,
     val direction: String, // 'credit' o 'debit'
     val description: String,
-    val referencia: String?
+    val referencia: String?,
+    @SerializedName("created_at") val createdAt: String? = null
 )
 
 // ── Tarjetas de Crédito ────────────────────────────
@@ -77,7 +79,8 @@ data class StmtCreditPeriod(
     @SerializedName("minimum_payment") val minimumPayment: Double?,
     @SerializedName("payment_no_interest") val paymentNoInterest: Double?,
     @SerializedName("total_cargos") val totalCargos: Double?,
-    @SerializedName("total_abonos") val totalAbonos: Double?
+    @SerializedName("total_abonos") val totalAbonos: Double?,
+    @SerializedName("created_at") val createdAt: String? = null
 )
 
 data class StmtCreditTransaction(
@@ -88,5 +91,6 @@ data class StmtCreditTransaction(
     val amount: Double,
     val direction: String, // 'charge', 'payment', 'refund'
     val description: String,
-    val referencia: String?
+    val referencia: String?,
+    @SerializedName("created_at") val createdAt: String? = null
 )

@@ -16,9 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -97,6 +95,17 @@ fun MovimientosView(navController: NavController) {
                 icon = Icons.Filled.CloudUpload,
                 color = Color(0xFF0866FF),
                 onClick = { showUploadDialog = true }
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // ── Nueva opción: Historial ──────────────
+            MovimientoItemOption(
+                titulo = "historial de estados",
+                descripcion = "Consulta tus archivos procesados",
+                icon = Icons.Filled.History,
+                color = Color(0xFF85B7EB),
+                onClick = { navController.navigate("historial_estados_route") }
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -342,7 +351,7 @@ fun UploadEstadosDialog(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
-                                    imageVector        = Icons.Filled.InsertDriveFile,
+                                    imageVector        = Icons.AutoMirrored.Filled.InsertDriveFile,
                                     contentDescription = null,
                                     tint               = Color(0xFF4CAF50),
                                     modifier           = Modifier.size(16.dp)

@@ -35,7 +35,13 @@ interface N8nApiService {
     @GET("webhook/transacciones/")
     suspend fun getTransactions(@Query("uuid") uuid: String): TransactionsResponse
 
-    // ── Nuevo endpoint para estados de cuenta ──────
+    // ── Nuevos endpoints para estados de cuenta ──────
     @GET("webhook/bank-statements")
     suspend fun getBankStatements(@Query("uuid") uuid: String): List<StmtBankAccount>
+
+    @GET("webhook/credit-card-statements")
+    suspend fun getCreditCardStatements(@Query("uuid") uuid: String): List<StmtCreditCard>
+
+    @GET("webhook/cash-transactions")
+    suspend fun getCashTransactions(@Query("uuid") uuid: String): List<CashTransaction>
 }
