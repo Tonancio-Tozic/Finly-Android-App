@@ -3,34 +3,67 @@ package com.example.finly.views
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowForwardIos
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.finly.ui.theme.*
 import com.example.finly.utils.FrostyFreshFontFamily
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DatosView(navController: NavController) {
     var selectedTab by remember { mutableIntStateOf(1) }
-    val fuente = FrostyFreshFontFamily
 
     Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text       = "tus datos",
+                            fontFamily = OneSliceFontFamily,
+                            fontSize   = 22.sp,
+                            color      = DarkOnBackground
+                        )
+                        Text(
+                            text       = "centro de gestión financiera",
+                            fontFamily = FrostyFreshFontFamily,
+                            fontSize   = 14.sp,
+                            color      = DarkOnSurfaceVariant.copy(alpha = 0.8f)
+                        )
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = DarkOnBackground)
+                    }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = Color.Transparent
+                )
+            )
+        },
         bottomBar = {
             FinlyBottomNavBar(
                 navController = navController,
-                selectedTab = selectedTab,
+                selectedTab   = selectedTab,
                 onTabSelected = { selectedTab = it }
             )
         },
@@ -41,109 +74,202 @@ fun DatosView(navController: NavController) {
                 .fillMaxSize()
                 .background(FinlyTheme.gradients.mainBackground)
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 20.dp)
+                .verticalScroll(rememberScrollState())
         ) {
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            // 📝 Título
-            Text(
-                fontFamily = fuente,
-                text = "Registra tus datos",
-                style = TextStyle(
-                    fontFamily = fuente,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = DarkOnBackground
-                )
+            // ── Sección: Registro de movimientos ──────────
+            DatosSectionHeader("registro de movimientos")
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Movimientos
+            DatosCardPremium(
+                titulo      = "movimientos",
+                descripcion = "registra ingresos, gastos o sube estados",
+                icon        = Icons.AutoMirrored.Filled.ReceiptLong,
+                iconColor   = Color(0xFF4CAF50),
+                onClick     = { navController.navigate("movimientos_route") }
             )
 
-            // Contenedor que distribuye los items equitativamente
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .padding(vertical = 24.dp),
-                verticalArrangement = Arrangement.SpaceEvenly
-            ) {
-                // Pasamos la acción de navegación en el parámetro onClick
-                DatosItem(
-                    titulo = "Ingresos",
-                    descripcion = "Aquí puedes ver y agregar ingresos que has tenido",
-                    onClick = { navController.navigate("ingresosList_route") }
-                )
+            Spacer(modifier = Modifier.height(28.dp))
 
-                DatosItem(
-                    titulo = "Gastos",
-                    descripcion = "Aquí puedes ver y agregar gastos que has tenido",
-                    onClick = {  navController.navigate("gastosList_route")  }
-                )
+            // ── Sección: Administración ───────────────────
+            DatosSectionHeader("administración")
+            Spacer(modifier = Modifier.height(12.dp))
 
-                DatosItem(
-                    titulo = "Suscripciones",
-                    descripcion = "Aquí puedes ver y agregar tus suscripciones",
-                    onClick = { navController.navigate("suscripcionesList_route") }
-                )
+            // Suscripciones
+            DatosCardPremium(
+                titulo      = "suscripciones",
+                descripcion = "administra tus pagos recurrentes",
+                icon        = Icons.Filled.Subscriptions,
+                iconColor   = Color(0xFFFF4757),
+                onClick     = { navController.navigate("suscripcionesList_route") }
+            )
 
-                DatosItem(
-                    titulo = "Recordatorios",
-                    descripcion = "Aquí puedes ver y agregar tus recordatorios",
-                    onClick = {  navController.navigate("recordatoriosList_route" )  }
-                )
-            }
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Recordatorios
+            DatosCardPremium(
+                titulo      = "recordatorios",
+                descripcion = "alertas de pago y metas de ahorro",
+                icon        = Icons.Filled.NotificationsActive,
+                iconColor   = Color(0xFFFFB347),
+                onClick     = { navController.navigate("recordatoriosList_route") }
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }
 
 @Composable
-fun DatosItem(
+fun DatosSectionHeader(text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(4.dp, 16.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color(0xFF0866FF), Color(0xFF85B7EB))
+                    )
+                )
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text       = text,
+            fontFamily = FrostyFreshFontFamily,
+            fontSize   = 14.sp,
+            fontWeight = FontWeight.Bold,
+            color      = DarkPrimary
+        )
+    }
+}
+
+@Composable
+fun DatosBannerPremium() {
+    Row(
+        modifier          = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text       = "centro de control",
+                fontFamily = FrostyFreshFontFamily,
+                fontSize   = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color      = DarkPrimary.copy(alpha = 0.9f),
+                letterSpacing = 1.2.sp
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text       = "registra y controla\ntus finanzas",
+                fontFamily = FrostyFreshFontFamily,
+                fontSize   = 26.sp,
+                fontWeight = FontWeight.Bold,
+                color      = DarkOnBackground,
+                lineHeight = 32.sp
+            )
+        }
+        
+        Box(
+            modifier = Modifier
+                .size(60.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(DarkPrimary.copy(alpha = 0.1f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Filled.AccountBalanceWallet,
+                contentDescription = null,
+                tint = DarkPrimary,
+                modifier = Modifier.size(30.dp)
+            )
+        }
+    }
+}
+
+// BannerBadge ya no es necesario si quitamos los chips del banner para máxima limpieza
+// pero lo mantengo por si lo usas en otro lado o lo quitamos después.
+
+@Composable
+fun BannerBadge(text: String) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.White.copy(alpha = 0.15f))
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+    ) {
+        Text(
+            text       = text,
+            fontFamily = FrostyFreshFontFamily,
+            fontSize   = 11.sp,
+            color      = Color.White,
+            fontWeight = FontWeight.SemiBold
+        )
+    }
+}
+
+@Composable
+fun DatosCardPremium(
     titulo: String,
     descripcion: String,
-    onClick: () -> Unit // 1. Agregamos el parámetro de acción
+    icon: ImageVector,
+    iconColor: Color,
+    onClick: () -> Unit
 ) {
-    val fuente = FrostyFreshFontFamily
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .height(110.dp)
-            .clickable { onClick() }, // 2. Ejecutamos la acción al hacer clic
+            .clickable { onClick() },
         shape = RoundedCornerShape(24.dp),
-        color = DarkPrimaryContainer,
-        tonalElevation = 4.dp
+        color = DarkSurfaceVariant.copy(alpha = 0.35f),
+        border = androidx.compose.foundation.BorderStroke(1.dp, DarkOutline.copy(alpha = 0.1f))
     ) {
         Row(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 24.dp),
+                .padding(20.dp)
+                .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Box(
+                modifier = Modifier
+                    .size(50.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(iconColor.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = iconColor,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    fontFamily = fuente,
                     text = titulo,
-                    style = TextStyle(
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = DarkOnBackground
-                    )
+                    fontFamily = FrostyFreshFontFamily,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = DarkOnBackground
                 )
-
-                Spacer(modifier = Modifier.height(6.dp))
-
                 Text(
-                    fontFamily = fuente,
                     text = descripcion,
-                    style = TextStyle(
-                        fontSize = 14.sp,
-                        color = DarkOnSurfaceVariant.copy(alpha = 0.8f)
-                    ),
+                    fontFamily = FrostyFreshFontFamily,
+                    fontSize = 13.sp,
+                    color = DarkOnSurfaceVariant.copy(alpha = 0.7f),
                     lineHeight = 18.sp
                 )
             }
-
             Icon(
-                imageVector = Icons.Default.ArrowForwardIos,
+                imageVector = Icons.Default.ChevronRight,
                 contentDescription = null,
-                tint = DarkOnBackground.copy(alpha = 0.7f),
+                tint = DarkOnSurfaceVariant.copy(alpha = 0.3f),
                 modifier = Modifier.size(20.dp)
             )
         }

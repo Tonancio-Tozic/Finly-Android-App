@@ -143,35 +143,6 @@ fun UserAvatarMenu(
 
             HorizontalDivider(color = DarkOutline.copy(alpha = 0.15f))
 
-            // Subir estados de cuenta
-            DropdownMenuItem(
-                text = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector        = Icons.Filled.CloudUpload,
-                            contentDescription = null,
-                            tint               = Color(0xFF85B7EB),
-                            modifier           = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text  = "Subir estados",
-                            style = TextStyle(
-                                fontFamily = FrostyFreshFontFamily,
-                                fontSize   = 13.sp,
-                                color      = DarkOnBackground
-                            )
-                        )
-                    }
-                },
-                onClick = {
-                    menuExpanded = false
-                    onUploadEstados()
-                }
-            )
-
-            HorizontalDivider(color = DarkOutline.copy(alpha = 0.1f))
-
             // Cerrar sesión
             DropdownMenuItem(
                 text = {
@@ -204,244 +175,6 @@ fun UserAvatarMenu(
     }
 }
 
-// ── Modal de subir estados de cuenta ─────────────────────
-@Composable
-fun UploadEstadosDialog(
-    onDismiss: () -> Unit
-) {
-    var selectedFiles by remember { mutableStateOf<List<Uri>>(emptyList()) }
-    var isUploading   by remember { mutableStateOf(false) }
-    var uploadDone    by remember { mutableStateOf(false) }
-
-    val launcher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetMultipleContents()
-    ) { uris -> selectedFiles = uris }
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties       = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .clip(RoundedCornerShape(28.dp))
-                .background(DarkSurfaceVariant)
-        ) {
-            Column(modifier = Modifier.padding(24.dp)) {
-
-                // Header
-                Row(
-                    modifier              = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment     = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(42.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0xFF0866FF).copy(alpha = 0.15f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector        = Icons.Filled.CloudUpload,
-                                contentDescription = null,
-                                tint               = Color(0xFF85B7EB),
-                                modifier           = Modifier.size(22.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text(
-                                text  = "Estados de cuenta",
-                                style = TextStyle(
-                                    fontFamily = FrostyFreshFontFamily,
-                                    fontSize   = 17.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color      = DarkOnBackground
-                                )
-                            )
-                            Text(
-                                text  = "Entrena tu IA financiera",
-                                style = TextStyle(fontSize = 11.sp, color = DarkOnSurfaceVariant.copy(alpha = 0.6f))
-                            )
-                        }
-                    }
-                    IconButton(onClick = onDismiss) {
-                        Icon(
-                            imageVector        = Icons.Filled.Close,
-                            contentDescription = "Cerrar",
-                            tint               = DarkOnSurfaceVariant.copy(alpha = 0.5f)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // Zona de drop
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(DarkBackground.copy(alpha = 0.5f))
-                        .border(
-                            width = 1.dp,
-                            brush = Brush.linearGradient(
-                                listOf(
-                                    Color(0xFF0866FF).copy(alpha = 0.4f),
-                                    Color(0xFF85B7EB).copy(alpha = 0.4f)
-                                )
-                            ),
-                            shape = RoundedCornerShape(16.dp)
-                        )
-                        .clickable { launcher.launch("*/*") }
-                        .padding(28.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            imageVector        = Icons.Filled.Upload,
-                            contentDescription = null,
-                            tint               = Color(0xFF85B7EB),
-                            modifier           = Modifier.size(36.dp)
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Text(
-                            text  = "Toca para seleccionar archivos",
-                            style = TextStyle(
-                                fontFamily = FrostyFreshFontFamily,
-                                fontSize   = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color      = Color(0xFF85B7EB)
-                            ),
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text  = "PDF, JPG, PNG",
-                            style = TextStyle(
-                                fontFamily = FrostyFreshFontFamily,
-                                fontSize   = 11.sp,
-                                color      = DarkOnSurfaceVariant.copy(alpha = 0.4f)
-                            )
-                        )
-                    }
-                }
-
-                // Lista de archivos seleccionados
-                AnimatedVisibility(
-                    visible = selectedFiles.isNotEmpty(),
-                    enter   = fadeIn() + expandVertically(),
-                    exit    = fadeOut() + shrinkVertically()
-                ) {
-                    Column(
-                        modifier              = Modifier.padding(top = 12.dp),
-                        verticalArrangement   = Arrangement.spacedBy(6.dp)
-                    ) {
-                        selectedFiles.forEach { uri ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(Color(0xFF4CAF50).copy(alpha = 0.1f))
-                                    .padding(10.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector        = Icons.AutoMirrored.Filled.InsertDriveFile,
-                                    contentDescription = null,
-                                    tint               = Color(0xFF4CAF50),
-                                    modifier           = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text     = uri.lastPathSegment ?: "Archivo",
-                                    style    = TextStyle(
-                                        fontFamily = FrostyFreshFontFamily,
-                                        fontSize   = 12.sp,
-                                        color      = Color(0xFF4CAF50)
-                                    ),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Icon(
-                                    imageVector        = Icons.Filled.CheckCircle,
-                                    contentDescription = null,
-                                    tint               = Color(0xFF4CAF50),
-                                    modifier           = Modifier.size(14.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // Botón subir
-                Button(
-                    onClick  = {
-                        if (selectedFiles.isNotEmpty()) {
-                            isUploading = true
-                            // TODO: llamar a tu ViewModel para subir los archivos
-                            // viewModel.uploadEstados(selectedFiles)
-                            uploadDone = true
-                            isUploading = false
-                        }
-                    },
-                    enabled  = selectedFiles.isNotEmpty() && !isUploading,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    shape    = RoundedCornerShape(14.dp),
-                    colors   = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF0866FF),
-                        disabledContainerColor = DarkPrimaryContainer
-                    )
-                ) {
-                    if (isUploading) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            color    = Color.White,
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        Icon(
-                            imageVector        = Icons.Filled.CloudUpload,
-                            contentDescription = null,
-                            modifier           = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text  = if (uploadDone) "¡Subido correctamente!" else "Subir ${selectedFiles.size} archivo(s)",
-                            style = TextStyle(
-                                fontFamily = FrostyFreshFontFamily,
-                                fontSize   = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color      = Color.White
-                            )
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text      = "Puedes hacer esto después desde tu perfil",
-                    style     = TextStyle(
-                        fontFamily = FrostyFreshFontFamily,
-                        fontSize   = 11.sp,
-                        color      = DarkOnSurfaceVariant.copy(alpha = 0.4f)
-                    ),
-                    textAlign = TextAlign.Center,
-                    modifier  = Modifier.fillMaxWidth()
-                )
-            }
-        }
-    }
-}
-
 // ── DashboardView principal ───────────────────────────────
 @Composable
 fun DashboardView(
@@ -454,11 +187,6 @@ fun DashboardView(
     val isLoading = dashboardViewModel.isLoading
     val error     = dashboardViewModel.errorMessage
     var selectedTab       by remember { mutableIntStateOf(0) }
-    var showUploadDialog  by remember { mutableStateOf(false) }
-
-    if (showUploadDialog) {
-        UploadEstadosDialog(onDismiss = { showUploadDialog = false })
-    }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -561,7 +289,7 @@ fun DashboardView(
                             UserAvatarMenu(
                                 userName       = data.user.name ?: "Usuario",
                                 navController  = navController,
-                                onUploadEstados = { showUploadDialog = true }
+                                onUploadEstados = { }
                             )
                         }
 
@@ -631,74 +359,86 @@ fun SaldoCard(
     totalExpenses: Double,
     net: Double
 ) {
-    val total        = (income + totalExpenses).coerceAtLeast(1.0)
-    val incomeRatio  = (income / total).toFloat().coerceIn(0f, 1f)
-    val expRatio     = (totalExpenses / total).toFloat().coerceIn(0f, 1f)
-    val netColor     = if (net >= 0) Color(0xFF4CAF50) else Color(0xFFFF4757)
+    val total       = (income + totalExpenses).coerceAtLeast(1.0)
+    val incomeRatio = (income / total).toFloat().coerceIn(0f, 1f)
+    val expRatio    = (totalExpenses / total).toFloat().coerceIn(0f, 1f)
+    val netColor    = if (net >= 0) Color(0xFF4CAF50) else Color(0xFFFF4757)
 
     FinlyCard {
         Column(modifier = Modifier.padding(20.dp)) {
 
             Text(
-                text  = "saldo disponible",
-                style = TextStyle(fontSize = 15.sp, color = DarkOnSurfaceVariant)
+                text       = "saldo disponible",
+                fontFamily = FrostyFreshFontFamily,
+                fontSize   = 13.sp,
+                color      = DarkOnSurfaceVariant.copy(alpha = 0.7f)
             )
             Spacer(modifier = Modifier.height(4.dp))
 
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
-                    text  = "$${"%.2f".format(balance)}",
-                    style = TextStyle(
-                        fontFamily = FrostyFreshFontFamily,
-                        fontSize   = 42.sp,
-                        fontWeight = FontWeight.Bold,
-                        color      = DarkOnBackground
-                    )
+                    text       = "$${"%.2f".format(balance)}",
+                    fontFamily = FrostyFreshFontFamily,
+                    fontSize   = 40.sp,
+                    fontWeight = FontWeight.Bold,
+                    color      = DarkOnBackground
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text     = currency,
-                    modifier = Modifier.padding(bottom = 8.dp),
+                    modifier = Modifier.padding(bottom = 7.dp),
                     style    = TextStyle(
-                        fontSize   = 15.sp,
+                        fontFamily = FrostyFreshFontFamily,
+                        fontSize   = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         color      = DarkOnSurfaceVariant
                     )
                 )
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = if (net >= 0) Icons.AutoMirrored.Filled.TrendingUp
-                    else Icons.AutoMirrored.Filled.TrendingDown,
-                    contentDescription = null,
-                    tint     = netColor,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text  = "${if (net >= 0) "+" else ""}$${"%.2f".format(net)} balance neto",
-                    style = TextStyle(fontSize = 12.sp, color = netColor)
-                )
+            // Balance neto pill
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(netColor.copy(alpha = 0.12f))
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = if (net >= 0) Icons.AutoMirrored.Filled.TrendingUp
+                                      else Icons.AutoMirrored.Filled.TrendingDown,
+                        contentDescription = null,
+                        tint     = netColor,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text       = "${if (net >= 0) "+" else ""}$${"%.2f".format(net)} balance neto",
+                        fontFamily = FrostyFreshFontFamily,
+                        fontSize   = 12.sp,
+                        color      = netColor,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
-            HorizontalDivider(color = DarkOutline.copy(alpha = 0.2f))
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(18.dp))
+            HorizontalDivider(color = DarkOutline.copy(alpha = 0.15f))
+            Spacer(modifier = Modifier.height(14.dp))
 
             Row(
                 modifier              = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 MiniStatBox(
-                    label    = "INGRESOS",
+                    label    = "ingresos",
                     value    = "$${"%.0f".format(income)}",
                     icon     = Icons.AutoMirrored.Filled.TrendingUp,
                     color    = Color(0xFF4CAF50),
                     modifier = Modifier.weight(1f)
                 )
                 MiniStatBox(
-                    label    = "GASTOS",
+                    label    = "gastos",
                     value    = "$${"%.0f".format(totalExpenses)}",
                     icon     = Icons.AutoMirrored.Filled.TrendingDown,
                     color    = Color(0xFFFF4757),
@@ -706,11 +446,13 @@ fun SaldoCard(
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text  = "Ingresos vs Gastos",
-                style = TextStyle(fontSize = 11.sp, color = DarkOnSurfaceVariant)
+                text       = "ingresos vs gastos",
+                fontFamily = FrostyFreshFontFamily,
+                fontSize   = 11.sp,
+                color      = DarkOnSurfaceVariant.copy(alpha = 0.6f)
             )
             Spacer(modifier = Modifier.height(6.dp))
 
@@ -721,12 +463,24 @@ fun SaldoCard(
                     .clip(RoundedCornerShape(4.dp))
             ) {
                 if (incomeRatio > 0f) Box(
-                    modifier = Modifier.weight(incomeRatio).fillMaxHeight()
-                        .background(Color(0xFF4CAF50))
+                    modifier = Modifier
+                        .weight(incomeRatio)
+                        .fillMaxHeight()
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(Color(0xFF2E7D32), Color(0xFF4CAF50))
+                            )
+                        )
                 )
                 if (expRatio > 0f) Box(
-                    modifier = Modifier.weight(expRatio).fillMaxHeight()
-                        .background(Color(0xFFFF4757))
+                    modifier = Modifier
+                        .weight(expRatio)
+                        .fillMaxHeight()
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(Color(0xFFFF4757), Color(0xFFFF6B6B))
+                            )
+                        )
                 )
             }
 
@@ -736,8 +490,8 @@ fun SaldoCard(
                 modifier              = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                LegendDot("Ingresos", Color(0xFF4CAF50))
-                LegendDot("Gastos",   Color(0xFFFF4757))
+                LegendDot("ingresos", Color(0xFF4CAF50))
+                LegendDot("gastos",   Color(0xFFFF4757))
             }
         }
     }
@@ -872,114 +626,165 @@ fun GastosCategoryCard(
 
     FinlyCard {
         Column(modifier = Modifier.padding(20.dp)) {
-            Row(
+
+            // ── Dona centrada con total en el medio ───────
+            Box(
                 modifier          = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                contentAlignment  = Alignment.Center
             ) {
-                DonutChart(slices = slices, modifier = Modifier.size(130.dp))
-                Spacer(modifier = Modifier.width(16.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    slices.take(4).forEach { slice ->
-                        val pct = if (totalExpenses > 0)
-                            (slice.value / totalExpenses * 100).toInt() else 0
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(slice.color)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text     = slice.label.replaceFirstChar { it.uppercase() },
-                                style    = TextStyle(fontSize = 11.sp, color = DarkOnSurfaceVariant),
-                                modifier = Modifier.weight(1f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text  = "$pct%",
-                                style = TextStyle(
-                                    fontSize   = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color      = DarkOnBackground
-                                )
-                            )
-                        }
+                DonutChart(
+                    slices   = slices,
+                    modifier = Modifier.size(160.dp)
+                )
+                // Total en el centro de la dona
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text       = "total",
+                        fontFamily = FrostyFreshFontFamily,
+                        fontSize   = 10.sp,
+                        color      = DarkOnSurfaceVariant.copy(alpha = 0.6f)
+                    )
+                    Text(
+                        text       = "$${"%.0f".format(totalExpenses)}",
+                        fontFamily = FrostyFreshFontFamily,
+                        fontSize   = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color      = DarkOnBackground
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // ── Chips de leyenda horizontal ───────────────
+            // Mostramos las top 4 en una row de chips compactos
+            Row(
+                modifier              = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                slices.take(4).forEach { slice ->
+                    val pct = if (totalExpenses > 0)
+                        (slice.value / totalExpenses * 100).toInt() else 0
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(slice.color.copy(alpha = 0.15f))
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(slice.color)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text       = "$pct%",
+                            fontFamily = FrostyFreshFontFamily,
+                            fontSize   = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color      = slice.color
+                        )
                     }
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-            HorizontalDivider(color = DarkOutline.copy(alpha = 0.2f))
+            HorizontalDivider(color = DarkOutline.copy(alpha = 0.15f))
             Spacer(modifier = Modifier.height(14.dp))
 
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // ── Lista de categorías rediseñada ────────────
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 byCategory.forEachIndexed { i, (cat, amount) ->
-                    val pct   = if (totalExpenses > 0) (amount / totalExpenses).toFloat() else 0f
-                    val color = categoryColor(i)
-                    Column {
-                        Row(
-                            modifier              = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment     = Alignment.CenterVertically
+                    val pct        = if (totalExpenses > 0)
+                        (amount / totalExpenses).toFloat() else 0f
+                    val color      = categoryColor(i)
+                    val animRatio  by animateFloatAsState(
+                        targetValue   = pct,
+                        animationSpec = tween(800, delayMillis = i * 80),
+                        label         = "cat$i"
+                    )
+
+                    Row(
+                        modifier          = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Ícono con fondo coloreado
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(color.copy(alpha = 0.18f)),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(color.copy(alpha = 0.2f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector        = categoryIcon(cat),
-                                        contentDescription = null,
-                                        tint               = color,
-                                        modifier           = Modifier.size(16.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Column {
-                                    Text(
-                                        text  = cat.replaceFirstChar { it.uppercase() },
-                                        style = TextStyle(
-                                            fontFamily = FrostyFreshFontFamily,
-                                            fontSize   = 13.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color      = DarkOnBackground
-                                        )
-                                    )
-                                    Text(
-                                        text  = "${(pct * 100).toInt()}% del total",
-                                        style = TextStyle(fontSize = 10.sp, color = DarkOnSurfaceVariant)
-                                    )
-                                }
-                            }
-                            Text(
-                                text  = "$${"%.2f".format(amount)}",
-                                style = TextStyle(
+                            Icon(
+                                imageVector        = categoryIcon(cat),
+                                contentDescription = null,
+                                tint               = color,
+                                modifier           = Modifier.size(18.dp)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(12.dp))
+
+                        // Nombre + barra
+                        Column(modifier = Modifier.weight(1f)) {
+                            Row(
+                                modifier              = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment     = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text       = cat.lowercase()
+                                        .replaceFirstChar { it.uppercase() },
                                     fontFamily = FrostyFreshFontFamily,
-                                    fontSize   = 14.sp,
+                                    fontSize   = 13.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color      = DarkOnBackground,
+                                    maxLines   = 1,
+                                    overflow   = TextOverflow.Ellipsis,
+                                    modifier   = Modifier.weight(1f)
+                                )
+                                Text(
+                                    text       = "$${"%.0f".format(amount)}",
+                                    fontFamily = FrostyFreshFontFamily,
+                                    fontSize   = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     color      = DarkOnBackground
                                 )
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(4.dp)
-                                .clip(RoundedCornerShape(2.dp))
-                                .background(DarkPrimaryContainer)
-                        ) {
+                            }
+
+                            Spacer(modifier = Modifier.height(5.dp))
+
+                            // Barra con gradiente animada
                             Box(
                                 modifier = Modifier
-                                    .fillMaxWidth(pct)
-                                    .fillMaxHeight()
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(color)
+                                    .fillMaxWidth()
+                                    .height(5.dp)
+                                    .clip(RoundedCornerShape(3.dp))
+                                    .background(DarkPrimaryContainer.copy(alpha = 0.5f))
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth(animRatio)
+                                        .fillMaxHeight()
+                                        .clip(RoundedCornerShape(3.dp))
+                                        .background(
+                                            Brush.horizontalGradient(
+                                                listOf(color.copy(alpha = 0.5f), color)
+                                            )
+                                        )
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(2.dp))
+
+                            Text(
+                                text       = "${(pct * 100).toInt()}% del total",
+                                fontFamily = FrostyFreshFontFamily,
+                                fontSize   = 10.sp,
+                                color      = DarkOnSurfaceVariant.copy(alpha = 0.5f)
                             )
                         }
                     }
@@ -991,25 +796,29 @@ fun GastosCategoryCard(
 
 // ── Transacciones recientes ───────────────────────────────
 @Composable
-fun RecentTransactionsCard(transactions: List<com.example.finly.data.Transaction>) {
+fun RecentTransactionsCard(transactions: List<Transaction>) {
     FinlyCard {
-        Column(modifier = Modifier.padding(20.dp)) {
-            transactions.forEach { tx ->
+        Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+            transactions.forEachIndexed { index, tx ->
                 val isIncome = tx.direction == "in" || tx.direction == "income"
                 val amtColor = if (isIncome) Color(0xFF4CAF50) else Color(0xFFFF4757)
                 val amtSign  = if (isIncome) "+" else "-"
-                
+
                 Row(
                     modifier          = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // Ícono con fondo
                     Box(
-                        modifier         = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(DarkPrimaryContainer),
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(
+                                if (isIncome) Color(0xFF4CAF50).copy(alpha = 0.12f)
+                                else Color(0xFFFF4757).copy(alpha = 0.10f)
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         if (tx.categoryIcon != null && tx.categoryIcon.length <= 2) {
@@ -1018,7 +827,8 @@ fun RecentTransactionsCard(transactions: List<com.example.finly.data.Transaction
                             Icon(
                                 imageVector        = categoryIcon(tx.category),
                                 contentDescription = null,
-                                tint               = DarkPrimary,
+                                tint               = if (isIncome) Color(0xFF4CAF50)
+                                                     else Color(0xFFFF4757),
                                 modifier           = Modifier.size(20.dp)
                             )
                         }
@@ -1028,35 +838,50 @@ fun RecentTransactionsCard(transactions: List<com.example.finly.data.Transaction
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text     = tx.merchant ?: tx.description,
-                            style    = TextStyle(
-                                fontFamily = FrostyFreshFontFamily,
-                                fontSize   = 16.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color      = DarkOnBackground
-                            ),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            text       = tx.merchant ?: tx.description,
+                            fontFamily = FrostyFreshFontFamily,
+                            fontSize   = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color      = DarkOnBackground,
+                            maxLines   = 1,
+                            overflow   = TextOverflow.Ellipsis
                         )
                         Text(
-                            text  = (tx.categoryLabel ?: tx.category).replaceFirstChar { it.uppercase() } + " · " + (tx.date?.take(10) ?: ""),
-                            style = TextStyle(fontSize = 13.sp, color = DarkOnSurfaceVariant)
+                            text       = (tx.categoryLabel ?: tx.category)
+                                .lowercase()
+                                .replaceFirstChar { it.uppercase() } +
+                                " · " + (tx.date?.take(10) ?: ""),
+                            fontFamily = FrostyFreshFontFamily,
+                            fontSize   = 11.sp,
+                            color      = DarkOnSurfaceVariant.copy(alpha = 0.6f)
                         )
                     }
 
-                    Text(
-                        text  = tx.amountDisplay ?: "$amtSign$${"%.2f".format(tx.amount)}",
-                        style = TextStyle(
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    // Monto con pill de color
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(amtColor.copy(alpha = 0.10f))
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text       = tx.amountDisplay
+                                ?: "$amtSign$${"%.2f".format(tx.amount)}",
                             fontFamily = FrostyFreshFontFamily,
-                            fontSize   = 14.sp,
+                            fontSize   = 13.sp,
                             fontWeight = FontWeight.Bold,
                             color      = amtColor
                         )
-                    )
+                    }
                 }
 
-                if (transactions.last() != tx) {
-                    HorizontalDivider(color = DarkOutline.copy(alpha = 0.1f))
+                if (index < transactions.lastIndex) {
+                    HorizontalDivider(
+                        color    = DarkOutline.copy(alpha = 0.08f),
+                        modifier = Modifier.padding(start = 54.dp)
+                    )
                 }
             }
         }
@@ -1066,15 +891,26 @@ fun RecentTransactionsCard(transactions: List<com.example.finly.data.Transaction
 // ── Componentes auxiliares ────────────────────────────────
 @Composable
 fun SectionTitle(text: String) {
-    Text(
-        text  = text,
-        style = TextStyle(
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(4.dp, 18.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color(0xFF0866FF), Color(0xFF85B7EB))
+                    )
+                )
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text       = text.lowercase().replaceFirstChar { it.uppercase() },
             fontFamily = FrostyFreshFontFamily,
-            fontSize   = 20.sp,
+            fontSize   = 17.sp,
             fontWeight = FontWeight.Bold,
             color      = DarkOnBackground
         )
-    )
+    }
 }
 
 @Composable
@@ -1087,24 +923,47 @@ fun MiniStatBox(
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(DarkPrimaryContainer)
+            .clip(RoundedCornerShape(16.dp))
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        color.copy(alpha = 0.12f),
+                        DarkPrimaryContainer
+                    )
+                )
+            )
             .padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(imageVector = icon, contentDescription = null, tint = color, modifier = Modifier.size(14.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(text = label, style = TextStyle(fontSize = 12.sp, letterSpacing = 0.8.sp, color = DarkOnSurfaceVariant))
+            Box(
+                modifier         = Modifier
+                    .size(24.dp)
+                    .clip(CircleShape)
+                    .background(color.copy(alpha = 0.15f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector        = icon,
+                    contentDescription = null,
+                    tint               = color,
+                    modifier           = Modifier.size(13.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text       = label,
+                fontFamily = FrostyFreshFontFamily,
+                fontSize   = 11.sp,
+                color      = DarkOnSurfaceVariant.copy(alpha = 0.7f)
+            )
         }
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(6.dp))
         Text(
             text  = value,
-            style = TextStyle(
-                fontFamily = FrostyFreshFontFamily,
-                fontSize   = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color      = DarkOnBackground
-            )
+            fontFamily = FrostyFreshFontFamily,
+            fontSize   = 20.sp,
+            fontWeight = FontWeight.Bold,
+            color      = DarkOnBackground
         )
     }
 }
@@ -1112,9 +971,19 @@ fun MiniStatBox(
 @Composable
 fun LegendDot(label: String, color: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(modifier = Modifier.size(8.dp).clip(RoundedCornerShape(2.dp)).background(color))
-        Spacer(modifier = Modifier.width(4.dp))
-        Text(text = label, style = TextStyle(fontSize = 13.sp, color = DarkOnSurfaceVariant))
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(color)
+        )
+        Spacer(modifier = Modifier.width(5.dp))
+        Text(
+            text       = label,
+            fontFamily = FrostyFreshFontFamily,
+            fontSize   = 11.sp,
+            color      = DarkOnSurfaceVariant.copy(alpha = 0.7f)
+        )
     }
 }
 

@@ -44,6 +44,7 @@ fun AppNavigation() {
         composable("chatAI_route") { ChatBoxView(navController = navController) }
         composable("stats_route") { EstadisticasView(navController = navController) }
         composable("datos_route") { DatosView(navController = navController) }
+        composable("movimientos_route") { MovimientosView(navController = navController) }
 
         // Módulo de Gastos
         composable("gastos_route") { GastosView(navController = navController) }
