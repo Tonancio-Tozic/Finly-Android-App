@@ -38,6 +38,8 @@ fun GastosListView(
 ) {
     LaunchedEffect(Unit) { viewModel.loadAll() }
     val listaGastos = viewModel.gastos
+    val isLoading = viewModel.isLoading
+    val error = viewModel.errorMessage
 
     Box(
         modifier = Modifier
@@ -66,7 +68,7 @@ fun GastosListView(
             // Usamos titleLarge del tema para el título
             Text(
                 fontFamily = FrostyFreshFontFamily,
-                text = "Tus Gastos de este mes",
+                text = "Tus Gastos",
                 style = MaterialTheme.typography.titleLarge.copy(
                     color = DarkOnBackground
                 )
@@ -74,13 +76,27 @@ fun GastosListView(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingValues(bottom = 120.dp)
-            ) {
-                items(listaGastos) { gasto ->
-                    GastosItem(gasto)
+            if (isLoading) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = DarkPrimary)
+                }
+            } else if (error != null) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(error, color = MaterialTheme.colorScheme.error, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            } else if (listaGastos.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("No hay gastos registrados", color = DarkOnSurfaceVariant)
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(bottom = 120.dp)
+                ) {
+                    items(listaGastos) { gasto ->
+                        GastosItem(gasto)
+                    }
                 }
             }
         }
