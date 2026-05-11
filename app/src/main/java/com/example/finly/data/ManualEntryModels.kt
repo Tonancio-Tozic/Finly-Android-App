@@ -14,7 +14,7 @@ data class Suscripcion(
 data class Recordatorio(
     val id: String? = null,
     @SerializedName("reminder_uuid") val reminderUuid: String? = null,
-    @SerializedName("title") val titulo: String,
+    @SerializedName("title") val titulo: String? = null,
     @SerializedName("description") val descripcion: String? = null,
     @SerializedName("amount") val monto: String? = null,
     @SerializedName("category") val categoria: String? = null,

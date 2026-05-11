@@ -166,7 +166,7 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
                 val rem = Recordatorio(
                     titulo = titulo,
                     descripcion = descripcion,
-                    monto = monto,
+                    monto = monto.toString(),
                     categoria = categoria,
                     frecuencia = frecuencia,
                     reminderDate = reminderDate,
