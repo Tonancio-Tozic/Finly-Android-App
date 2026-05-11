@@ -13,6 +13,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
@@ -51,15 +52,16 @@ fun AppOutlinedTextField(
     onValueChange: (String) -> Unit,
     label: String,
     modifier: Modifier = Modifier,
-    singleLine: Boolean = false,
+    singleLine: Boolean = true, // Cambiado a true por defecto como sugirió el usuario
     isError: Boolean = false,
     errorMessage: String? = null,
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default, // <--- Nuevo parámetro
     readOnly: Boolean = false,
-    enabled: Boolean = true, // <--- CORRECCIÓN: Agregamos el parámetro faltante
+    enabled: Boolean = true,
     maxLength: Int? = null
 ) {
     OutlinedTextField(
@@ -75,11 +77,12 @@ fun AppOutlinedTextField(
         singleLine = singleLine,
         isError = isError,
         readOnly = readOnly,
-        enabled = enabled, // <--- Lo aplicamos aquí
+        enabled = enabled,
         leadingIcon = leadingIcon,
         trailingIcon = trailingIcon,
         visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions, // <--- Aplicado aquí
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.1f),
             unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.05f),

@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -36,6 +37,8 @@ fun RecordatoriosListView(
 ) {
     LaunchedEffect(Unit) { viewModel.loadAll() }
     val recordatorios = viewModel.recordatorios
+    val isLoading = viewModel.isLoading
+    val error = viewModel.errorMessage
 
     Scaffold(
         topBar = {
@@ -51,8 +54,8 @@ fun RecordatoriosListView(
                         Text(
                             text       = "No olvides tus compromisos",
                             fontFamily = FrostyFreshFontFamily,
-                            fontSize   = 14.sp,
-                            color      = DarkOnSurfaceVariant.copy(alpha = 0.8f)
+                            fontSize   = 11.sp,
+                            color      = DarkOnSurfaceVariant.copy(alpha = 0.6f)
                         )
                     }
                 },
@@ -74,33 +77,52 @@ fun RecordatoriosListView(
                 .background(FinlyTheme.gradients.mainBackground)
                 .padding(innerPadding)
         ) {
-            if (recordatorios.isEmpty()) {
-                Column(
-                    modifier = Modifier.align(Alignment.Center),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Icon(
-                        Icons.Filled.NotificationsActive, null,
-                        tint = DarkOnSurfaceVariant.copy(alpha = 0.3f),
-                        modifier = Modifier.size(64.dp)
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        "No tienes recordatorios pendientes",
-                        color = DarkOnSurfaceVariant.copy(alpha = 0.6f),
-                        fontFamily = FrostyFreshFontFamily
-                    )
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    items(recordatorios) { rec ->
-                        RecordatorioListItem(rec)
+            when {
+                isLoading -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = DarkPrimary)
                     }
-                    item { Spacer(modifier = Modifier.height(80.dp)) }
+                }
+                error != null -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(
+                            text = "No se pudieron cargar los recordatorios en este momento.",
+                            color = DarkOnSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(32.dp),
+                            fontFamily = FrostyFreshFontFamily
+                        )
+                    }
+                }
+                recordatorios.isEmpty() -> {
+                    Column(
+                        modifier = Modifier.align(Alignment.Center),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            Icons.Filled.NotificationsActive, null,
+                            tint = DarkOnSurfaceVariant.copy(alpha = 0.3f),
+                            modifier = Modifier.size(64.dp)
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            "No tienes recordatorios pendientes",
+                            color = DarkOnSurfaceVariant.copy(alpha = 0.6f),
+                            fontFamily = FrostyFreshFontFamily
+                        )
+                    }
+                }
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        items(recordatorios) { rec ->
+                            RecordatorioListItem(rec)
+                        }
+                        item { Spacer(modifier = Modifier.height(80.dp)) }
+                    }
                 }
             }
 
@@ -122,7 +144,7 @@ fun RecordatoriosListView(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Add, null, tint = Color.White, modifier = Modifier.size(20.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = "agregar recordatorio",
                         fontFamily = FrostyFreshFontFamily,
@@ -154,7 +176,7 @@ fun RecordatorioListItem(rec: com.example.finly.data.Recordatorio) {
         // Capa de brillo
         Box(
             modifier = Modifier
-                .fillMaxSize()
+                .matchParentSize()
                 .background(
                     Brush.linearGradient(
                         colors = listOf(Color.White.copy(alpha = 0.1f), Color.Transparent, Color.White.copy(alpha = 0.05f)),
@@ -187,14 +209,14 @@ fun RecordatorioListItem(rec: com.example.finly.data.Recordatorio) {
             
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = rec.titulo.lowercase(),
+                    text = rec.titulo ?: "Sin título",
                     fontFamily = FrostyFreshFontFamily,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
                 )
                 Text(
-                    text = "vence el: ${rec.fecha}",
+                    text = "vence el: ${rec.reminderDate?.take(10) ?: "Sin fecha"}",
                     fontFamily = FrostyFreshFontFamily,
                     fontSize = 13.sp,
                     color = Color.White.copy(alpha = 0.8f)
@@ -207,7 +229,7 @@ fun RecordatorioListItem(rec: com.example.finly.data.Recordatorio) {
                 border = androidx.compose.foundation.BorderStroke(0.5.dp, Color.White.copy(alpha = 0.3f))
             ) {
                 Text(
-                    text = rec.tipo.lowercase(),
+                    text = (rec.frecuencia ?: "Único").lowercase(),
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     fontFamily = FrostyFreshFontFamily,
                     fontSize = 11.sp,

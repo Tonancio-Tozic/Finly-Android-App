@@ -13,10 +13,17 @@ data class Suscripcion(
 
 data class Recordatorio(
     val id: String? = null,
-    val titulo: String,
-    val fecha: String,
-    val tipo: String,
-    val completado: Boolean = false
+    @SerializedName("reminder_uuid") val reminderUuid: String? = null,
+    @SerializedName("title") val titulo: String,
+    @SerializedName("description") val descripcion: String? = null,
+    @SerializedName("amount") val monto: String? = null,
+    @SerializedName("category") val categoria: String? = null,
+    @SerializedName("frequency") val frecuencia: String? = null,
+    @SerializedName("reminder_date") val reminderDate: String? = null,
+    @SerializedName("next_reminder_date") val nextReminderDate: String? = null,
+    @SerializedName("is_paid") val completado: Boolean = false,
+    @SerializedName("is_active") val isActive: Boolean = true,
+    @SerializedName("currency") val currency: String? = "MXN"
 )
 
 data class SaveResponse(

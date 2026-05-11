@@ -149,12 +149,29 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
-    fun saveReminder(titulo: String, fecha: String, tipo: String, onComplete: () -> Unit) {
+    fun saveReminder(
+        titulo: String,
+        descripcion: String,
+        monto: Double,
+        categoria: String,
+        frecuencia: String,
+        reminderDate: String,
+        nextReminderDate: String,
+        onComplete: () -> Unit
+    ) {
         val uuid = sessionManager.getUserId() ?: return
         viewModelScope.launch {
             isLoading = true
             try {
-                val rem = Recordatorio(titulo = titulo, fecha = fecha, tipo = tipo)
+                val rem = Recordatorio(
+                    titulo = titulo,
+                    descripcion = descripcion,
+                    monto = monto,
+                    categoria = categoria,
+                    frecuencia = frecuencia,
+                    reminderDate = reminderDate,
+                    nextReminderDate = nextReminderDate
+                )
                 apiService.saveReminder(uuid, rem)
                 successMessage = "Recordatorio guardado"
                 loadAll()

@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -18,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -55,7 +59,6 @@ fun IngresosView(
             confirmButton = {
                 TextButton(onClick = {
                     datePickerState.selectedDateMillis?.let { millis ->
-                        // Corrección: Usar Calendar en UTC para evitar el desfase de un día
                         val calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
                         calendar.timeInMillis = millis
                         fecha = formatter.format(calendar.time)
@@ -113,7 +116,6 @@ fun IngresosView(
             ) {
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // ── Icono Ilustrativo ──
                 Box(
                     modifier = Modifier
                         .size(80.dp)
@@ -131,13 +133,19 @@ fun IngresosView(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                // ── Formulario ──
                 Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
                     AppOutlinedTextField(
                         value = monto,
                         onValueChange = { monto = it },
                         label = "monto del ingreso",
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { focusManager.clearFocus() }
+                        )
                     )
 
                     AppOutlinedTextField(
@@ -170,7 +178,6 @@ fun IngresosView(
 
                 Spacer(modifier = Modifier.height(40.dp))
 
-                // ── Botón Guardar ──
                 Button(
                     onClick = {
                         focusManager.clearFocus()
