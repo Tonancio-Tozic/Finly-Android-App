@@ -36,6 +36,9 @@ interface N8nApiService {
     @GET("webhook/bancos")
     suspend fun getBancos(@Query("uuid") uuid: String): List<StmtBankFlatItem>
 
+    @GET("webhook/tarjetas")
+    suspend fun getTarjetas(@Query("uuid") uuid: String): List<StmtBankFlatItem>
+
     @POST("webhook/movimientos")
     suspend fun saveCashTransaction(@Query("uuid") uuid: String, @Body transaction: CashTransaction): SaveResponse
 

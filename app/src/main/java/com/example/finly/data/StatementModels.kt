@@ -2,33 +2,22 @@ package com.example.finly.data
 
 import com.google.gson.annotations.SerializedName
 
-// ── Transacciones en Efectivo (Manuales) ──────────
-data class CashTransaction(
-    val id: String? = null,
-    @SerializedName("user_id") val userId: String? = null,
-    @SerializedName("transaction_uuid") val transactionUuid: String? = null,
-    @SerializedName("transaction_date") val transactionDate: String,
-    val amount: Double,
-    val description: String,
-    val categoria: String,
-    @SerializedName("tipo_movimiento") val tipoMovimiento: String,
-    val notas: String? = null,
-    @SerializedName("created_at") val createdAt: String? = null
-)
-
 // Modelo para procesar la respuesta plana de n8n
 data class StmtBankFlatItem(
     val id: String,
-    // Campos de Cuenta
+    // Campos de Cuenta / Tarjeta
     @SerializedName("user_id") val userId: String? = null,
     @SerializedName("account_uuid") val accountUuid: String? = null,
+    @SerializedName("card_uuid") val cardUuid: String? = null,
     val banco: String? = null,
     val titular: String? = null,
     @SerializedName("account_number") val accountNumber: String? = null,
+    @SerializedName("card_number_last4") val cardNumberLast4: String? = null,
     val clabe: String? = null,
     val currency: String? = null,
     // Campos de Periodo
     @SerializedName("account_id") val accountId: String? = null,
+    @SerializedName("card_id") val cardId: String? = null,
     @SerializedName("period_uuid") val periodUuid: String? = null,
     val periodo: String? = null,
     @SerializedName("fecha_corte") val fechaCorte: String? = null,
@@ -57,7 +46,7 @@ data class StmtBankPeriod(
     val saldoFinal: String?
 )
 
-// ── Tarjetas de Crédito (Se mantienen por ahora) ────────────────────────────
+// ── Tarjetas de Crédito ────────────────────────────────────────────
 data class StmtCreditCard(
     val id: String,
     @SerializedName("user_id") val userId: String,
@@ -74,4 +63,18 @@ data class StmtCreditPeriod(
     val periodo: String?,
     @SerializedName("fecha_corte") val fechaCorte: String?,
     @SerializedName("saldo_final") val saldoFinal: Double? = 0.0
+)
+
+// ── Transacciones en Efectivo (Manuales) ──────────
+data class CashTransaction(
+    val id: String? = null,
+    @SerializedName("user_id") val userId: String? = null,
+    @SerializedName("transaction_uuid") val transactionUuid: String? = null,
+    @SerializedName("transaction_date") val transactionDate: String,
+    val amount: Double,
+    val description: String,
+    val categoria: String,
+    @SerializedName("tipo_movimiento") val tipoMovimiento: String,
+    val notas: String? = null,
+    @SerializedName("created_at") val createdAt: String? = null
 )
