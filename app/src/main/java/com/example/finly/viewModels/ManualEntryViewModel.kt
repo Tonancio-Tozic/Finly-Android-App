@@ -54,11 +54,14 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
         val uuid = sessionManager.getUserId() ?: return
         viewModelScope.launch {
             isLoading = true
+            errorMessage = null
             try {
                 val transactionsResponse = apiService.getTransactions(uuid)
                 
                 // Ahora tomamos todo de una sola lista unificada como acordamos
-                val all = transactionsResponse.transactions ?: emptyList()
+                // Pero por seguridad sumamos manual_transactions por si n8n aun no los junta
+                val all = (transactionsResponse.transactions ?: emptyList()) + 
+                          (transactionsResponse.manualTransactions ?: emptyList())
                 
                 // Filtramos solo transacciones válidas
                 val validTransactions = all.filter { 
@@ -193,6 +196,7 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
         viewModelScope.launch {
             isLoading = true
             errorMessage = null
+            successMessage = null // Limpiamos mensaje previo antes de empezar
             try {
                 uris.forEach { uri ->
                     val inputStream = getApplication<Application>().contentResolver.openInputStream(uri)
@@ -216,6 +220,13 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
                 isLoading = false
             }
         }
+    }
+
+    // Nueva función para limpiar el estado al abrir el diálogo
+    fun resetUploadState() {
+        successMessage = null
+        errorMessage = null
+        isLoading = false
     }
 
     private fun getFileName(uri: Uri): String {

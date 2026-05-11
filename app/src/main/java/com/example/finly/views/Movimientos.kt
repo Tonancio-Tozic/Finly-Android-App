@@ -34,17 +34,29 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.finly.ui.theme.*
 import com.example.finly.utils.FrostyFreshFontFamily
+import com.example.finly.viewModels.ManualEntryViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MovimientosView(navController: NavController) {
+fun MovimientosView(
+    navController: NavController,
+    viewModel: ManualEntryViewModel = viewModel()
+) {
     var showUploadDialog by remember { mutableStateOf(false) }
 
     if (showUploadDialog) {
-        UploadEstadosDialog(onDismiss = { showUploadDialog = false })
+        // Limpiamos el estado justo antes de mostrar el diálogo
+        LaunchedEffect(Unit) {
+            viewModel.resetUploadState()
+        }
+        UploadEstadosDialog(
+            viewModel = viewModel,
+            onDismiss = { showUploadDialog = false }
+        )
     }
 
     Scaffold(
@@ -209,11 +221,13 @@ fun MovimientoItemOption(
 // ── Modal de subir estados de cuenta (Unificado aquí) ─────
 @Composable
 fun UploadEstadosDialog(
+    viewModel: ManualEntryViewModel = viewModel(),
     onDismiss: () -> Unit
 ) {
     var selectedFiles by remember { mutableStateOf<List<Uri>>(emptyList()) }
-    var isUploading   by remember { mutableStateOf(false) }
-    var uploadDone    by remember { mutableStateOf(false) }
+    val isLoading = viewModel.isLoading
+    val successMessage = viewModel.successMessage
+    val errorMessage = viewModel.errorMessage
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetMultipleContents()
@@ -281,6 +295,26 @@ fun UploadEstadosDialog(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
+                if (successMessage != null) {
+                    Text(
+                        text = successMessage,
+                        color = Color(0xFF4CAF50),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+
+                if (errorMessage != null) {
+                    Text(
+                        text = errorMessage,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+
                 // Zona de drop
                 Box(
                     modifier = Modifier
@@ -325,7 +359,7 @@ fun UploadEstadosDialog(
                             style = TextStyle(
                                 fontFamily = FrostyFreshFontFamily,
                                 fontSize   = 11.sp,
-                                color      = DarkOnSurfaceVariant.copy(alpha = 0.4f)
+                                color = DarkOnSurfaceVariant.copy(alpha = 0.4f)
                             )
                         )
                     }
@@ -384,12 +418,12 @@ fun UploadEstadosDialog(
                 Button(
                     onClick  = {
                         if (selectedFiles.isNotEmpty()) {
-                            isUploading = true
-                            uploadDone = true
-                            isUploading = false
+                            viewModel.uploadStatements(selectedFiles) {
+                                // No cerramos para que vea el mensaje de éxito
+                            }
                         }
                     },
-                    enabled  = selectedFiles.isNotEmpty() && !isUploading,
+                    enabled  = selectedFiles.isNotEmpty() && !isLoading,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp),
@@ -399,13 +433,13 @@ fun UploadEstadosDialog(
                         disabledContainerColor = DarkPrimaryContainer
                     )
                 ) {
-                    if (isUploading) {
+                    if (isLoading) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
                     } else {
                         Icon(Icons.Filled.CloudUpload, null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text  = if (uploadDone) "¡subido correctamente!" else "subir archivos",
+                            text  = "subir archivos",
                             style = TextStyle(fontFamily = FrostyFreshFontFamily, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White)
                         )
                     }
