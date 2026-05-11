@@ -3,6 +3,8 @@ package com.example.finly.views
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -32,13 +34,13 @@ import com.example.finly.ui.theme.*
 import com.example.finly.viewModels.TransactionsViewModel
 import com.example.finly.utils.FrostyFreshFontFamily
 
-// Colores por categoría
+// Colores por categoría (Azules vibrantes)
 private fun statCategoryColor(index: Int): Color = when (index % 5) {
-    0    -> Color(0xFF85B7EB)
-    1    -> Color(0xFF0866FF)
-    2    -> Color(0xFF4277AC)
-    3    -> Color(0xFF185FA5)
-    else -> Color(0xFF08508F)
+    0    -> Color(0xFF007AFF) // Azul Eléctrico
+    1    -> Color(0xFF00D2FF) // Cian Neón
+    2    -> Color(0xFF5AC8FA) // Azul Turquesa
+    3    -> Color(0xFF1D4ED8) // Azul Cobalto
+    else -> Color(0xFF00C7FF) // Azul Celeste
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -362,12 +364,13 @@ fun HormigasListMejorada(hormigas: List<DetailedTransaction>) {
                 ) {
                     Box(
                         modifier         = Modifier
-                            .size(38.dp)
+                            .size(42.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFFFF4757).copy(alpha = 0.10f)),
+                            .background(Color.White.copy(alpha = 0.35f))
+                            .border(1.dp, Color(0xFFFF4757).copy(alpha = 0.4f), RoundedCornerShape(12.dp)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(tx.categoryIcon ?: "🐜", fontSize = 18.sp)
+                        Text(tx.categoryIcon ?: "🐜", fontSize = 20.sp)
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
@@ -619,15 +622,16 @@ fun CategoriasBarCardMejorada(
                     modifier          = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Emoji en caja coloreada
+                    // Emoji en caja con efecto glass
                     Box(
                         modifier         = Modifier
-                            .size(38.dp)
+                            .size(44.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(color.copy(alpha = 0.15f)),
+                            .background(Color.White.copy(alpha = 0.35f))
+                            .border(1.dp, color.copy(alpha = 0.4f), RoundedCornerShape(12.dp)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(icon, fontSize = 18.sp)
+                        Text(icon, fontSize = 20.sp)
                     }
 
                     Spacer(modifier = Modifier.width(12.dp))
@@ -718,18 +722,19 @@ fun MerchantsCardMejorada(merchants: List<Pair<String, Double>>) {
                         .padding(vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Medalla posición
+                    // Medalla posición con efecto glass
                     Box(
                         modifier         = Modifier
-                            .size(34.dp)
+                            .size(38.dp)
                             .clip(CircleShape)
-                            .background(medalColor.copy(alpha = 0.15f)),
+                            .background(Color.White.copy(alpha = 0.35f))
+                            .border(1.dp, medalColor.copy(alpha = 0.4f), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text       = "#${index + 1}",
                             fontFamily = FrostyFreshFontFamily,
-                            fontSize   = 10.sp,
+                            fontSize   = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color      = medalColor
                         )

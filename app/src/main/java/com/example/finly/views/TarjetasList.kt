@@ -145,35 +145,24 @@ fun TarjetasListView(
                         }
                     }
 
-                    // ── CUENTAS BANCARIAS ──────────────────
-                    if (bankAccounts.isNotEmpty()) {
-                        item { HistorialListHeader("Cuentas de débito") }
-                        items(bankAccounts) { account ->
-                            TarjetaItemHistorial(
-                                titular  = account.titular ?: "Titular",
-                                banco    = account.banco,
-                                numero   = account.accountNumber ?: "**** ****",
-                                tipo     = "Débito",
-                                balance  = 0.0,
-                                currency = account.currency,
-                                periodos = account.periods.map { it.periodo ?: "Sin nombre" }
-                            )
-                        }
-                    }
+                    // ── CUENTAS BANCARIAS (ELIMINADAS DE ESTA VISTA POR PETICIÓN) ──
+                    // Se omiten para que solo aparezcan tarjetas de crédito.
 
                     // ── TARJETAS DE CRÉDITO ───────────────
                     if (creditCards.isNotEmpty()) {
-                        item { Spacer(modifier = Modifier.height(8.dp)) }
-                        item { HistorialListHeader("Tarjetas de crédito") }
+                        item { HistorialListHeader("tarjetas de crédito") }
                         items(creditCards) { card ->
                             TarjetaItemHistorial(
                                 titular  = card.titular ?: "Titular",
                                 banco    = card.banco,
                                 numero   = "**** ${card.cardNumberLast4 ?: "XXXX"}",
                                 tipo     = "Crédito",
-                                balance  = 0.0,
+                                balance  = card.balance,
                                 currency = card.currency,
-                                periodos = card.periods?.map { it.periodo ?: "Sin nombre" } ?: emptyList()
+                                periodos = card.periods?.map { it.periodo ?: "Sin nombre" } ?: emptyList(),
+                                onEliminar = { 
+                                    // Aquí se llamaría al ViewModel para borrar
+                                }
                             )
                         }
                     }
@@ -210,9 +199,34 @@ fun TarjetaItemHistorial(
     tipo: String,
     balance: Double,
     currency: String,
-    periodos: List<String>
+    periodos: List<String>,
+    onEliminar: () -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
+    var mostrarConfirmacion by remember { mutableStateOf(false) }
+
+    if (mostrarConfirmacion) {
+        AlertDialog(
+            onDismissRequest = { mostrarConfirmacion = false },
+            containerColor = DarkPrimaryContainer,
+            title = { Text("Eliminar tarjeta", fontFamily = FrostyFreshFontFamily, color = DarkOnBackground) },
+            text = { Text("¿Estás seguro de que quieres eliminar esta tarjeta? Esta acción no se puede deshacer.", fontFamily = FrostyFreshFontFamily, color = DarkOnSurfaceVariant) },
+            confirmButton = {
+                TextButton(onClick = { 
+                    onEliminar()
+                    mostrarConfirmacion = false 
+                }) {
+                    Text("Eliminar", color = Color(0xFFFF4757), fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { mostrarConfirmacion = false }) {
+                    Text("Cancelar", color = DarkOnSurfaceVariant)
+                }
+            }
+        )
+    }
+
     val isCredit = tipo.contains("Crédito", ignoreCase = true)
     
     // Gradientes diagonales premium
@@ -280,21 +294,32 @@ fun TarjetaItemHistorial(
                     )
                 }
                 
-                // Icono con efecto glass profundo
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Color.White.copy(alpha = 0.18f))
-                        .border(0.5.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(14.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = if(isCredit) Icons.Default.CreditCard else Icons.Default.AccountBalance,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(24.dp)
-                    )
+                // Icono con efecto glass profundo e icono de basura
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { mostrarConfirmacion = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Eliminar",
+                            tint = Color.White.copy(alpha = 0.6f),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Color.White.copy(alpha = 0.18f))
+                            .border(0.5.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(14.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = if(isCredit) Icons.Default.CreditCard else Icons.Default.AccountBalance,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
                 }
             }
             
