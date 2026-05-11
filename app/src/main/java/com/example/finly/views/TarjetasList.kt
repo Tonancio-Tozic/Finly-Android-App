@@ -107,77 +107,92 @@ fun TarjetasListView(
                 .background(FinlyTheme.gradients.mainBackground)
                 .padding(innerPadding)
         ) {
-            if (isLoading) {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center), color = DarkPrimary)
-            } else if (error != null) {
-                Text(text = error, color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Center).padding(20.dp), textAlign = TextAlign.Center)
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    item {
-                        // Acciones rápidas (Subir Estado)
-                        MovimientoItemOption(
-                            titulo = "subir estados de cuenta",
-                            descripcion = "Sincroniza tus tarjetas automáticamente",
-                            icon = Icons.Filled.CloudUpload,
-                            color = Color(0xFF0866FF),
-                            onClick = { showUploadDialog = true }
-                        )
-                    }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                item {
+                    // Acciones rápidas (Subir Estado)
+                    MovimientoItemOption(
+                        titulo = "subir estados de cuenta",
+                        descripcion = "Sincroniza tus tarjetas automáticamente",
+                        icon = Icons.Filled.CloudUpload,
+                        color = Color(0xFF0866FF),
+                        onClick = { showUploadDialog = true }
+                    )
+                }
 
-                    item {
-                        // Acción 2: Agregar Tarjeta
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(54.dp)
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(
-                                    Brush.horizontalGradient(
-                                        listOf(Color(0xFF0866FF), Color(0xFF85B7EB))
-                                    )
+                item {
+                    // Acción 2: Agregar Tarjeta
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(Color(0xFF0866FF), Color(0xFF85B7EB))
                                 )
-                                .clickable { navController.navigate("tarjetas_route") },
+                            )
+                            .clickable { navController.navigate("tarjetas_route") },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Add, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = "agregar tarjeta",
+                                fontFamily = FrostyFreshFontFamily,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
+
+                // ── Lógica de contenido ──
+                if (isLoading) {
+                    item {
+                        Box(Modifier.fillMaxWidth().padding(vertical = 40.dp), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(color = DarkPrimary)
+                        }
+                    }
+                } else if (error != null) {
+                    // Si hay error, mostramos un mensaje formal en lugar del error técnico rancio
+                    item {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Add, null, tint = Color.White, modifier = Modifier.size(20.dp))
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Text(
-                                    text = "agregar tarjeta",
-                                    fontFamily = FrostyFreshFontFamily,
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White
-                                )
-                            }
+                            Text(
+                                text = "No existen tarjetas registradas",
+                                fontFamily = FrostyFreshFontFamily,
+                                fontSize = 14.sp,
+                                color = DarkOnSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 32.dp)
+                            )
                         }
                     }
-
-                    // ── MENSAJE DE ESTADO VACÍO ──
-                    if (bankAccounts.isEmpty() && creditCards.isEmpty()) {
-                        item {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 40.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "No se encontraron registros de tarjetas o cuentas bancarias vinculadas a su perfil.",
-                                    fontFamily = FrostyFreshFontFamily,
-                                    fontSize = 14.sp,
-                                    color = DarkOnSurfaceVariant,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(horizontal = 32.dp)
-                                )
-                            }
+                } else if (bankAccounts.isEmpty() && creditCards.isEmpty()) {
+                    item {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "No se encontraron registros de tarjetas o cuentas bancarias vinculadas a su perfil.",
+                                fontFamily = FrostyFreshFontFamily,
+                                fontSize = 14.sp,
+                                color = DarkOnSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 32.dp)
+                            )
                         }
                     }
-
+                } else {
                     // ── CUENTAS BANCARIAS ───────────────
                     if (bankAccounts.isNotEmpty()) {
                         item { Spacer(modifier = Modifier.height(8.dp)) }
@@ -213,9 +228,9 @@ fun TarjetasListView(
                             )
                         }
                     }
-                    
-                    item { Spacer(modifier = Modifier.height(80.dp)) }
                 }
+                
+                item { Spacer(modifier = Modifier.height(80.dp)) }
             }
         }
     }
