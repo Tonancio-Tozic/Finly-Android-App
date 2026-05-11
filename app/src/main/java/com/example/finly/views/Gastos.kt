@@ -3,28 +3,31 @@ package com.example.finly.views
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.LocalAtm
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.finly.components.AppOutlinedTextField
-import com.example.finly.ui.theme.DarkOnBackground
-import com.example.finly.ui.theme.FinlyTheme
-import com.example.finly.ui.theme.OneSliceFontFamily
+import com.example.finly.ui.theme.*
+import com.example.finly.utils.FrostyFreshFontFamily
 import com.example.finly.viewModels.ManualEntryViewModel
 import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,6 +35,7 @@ fun GastosView(
     navController: NavController,
     viewModel: ManualEntryViewModel = viewModel()
 ) {
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     var monto by rememberSaveable { mutableStateOf("") }
     var descripcion by rememberSaveable { mutableStateOf("") }
     var categoria by rememberSaveable { mutableStateOf("") }
@@ -42,8 +46,9 @@ fun GastosView(
 
     var showDatePicker by remember { mutableStateOf(false) }
     val datePickerState = rememberDatePickerState()
-
-    val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+    val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).apply {
+        timeZone = TimeZone.getTimeZone("UTC")
+    }
 
     if (showDatePicker) {
         DatePickerDialog(
@@ -51,142 +56,163 @@ fun GastosView(
             confirmButton = {
                 TextButton(onClick = {
                     datePickerState.selectedDateMillis?.let { millis ->
-                        val selectedDate = Date(millis)
-                        fecha = formatter.format(selectedDate)
+                        // Corrección: Usar Calendar en UTC para evitar el desfase de un día
+                        val calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+                        calendar.timeInMillis = millis
+                        fecha = formatter.format(calendar.time)
                     }
                     showDatePicker = false
-                }) {
-                    Text("OK")
-                }
+                }) { Text("ok") }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) {
-                    Text("Cancelar")
-                }
+                TextButton(onClick = { showDatePicker = false }) { Text("cancelar") }
             }
-        ) {
-            DatePicker(state = datePickerState)
-        }
+        ) { DatePicker(state = datePickerState) }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(FinlyTheme.gradients.mainBackground)
-            .padding(20.dp)
-    ) {
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = "Regresar",
-            tint = DarkOnBackground,
-            modifier = Modifier
-                .padding(top = 40.dp)
-                .size(28.dp)
-                .clickable {
-                    navController.popBackStack()
-                }
-                .align(Alignment.TopStart)
-        )
-
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-
-            Spacer(modifier = Modifier.height(80.dp))
-
-            Text(
-                fontFamily = OneSliceFontFamily,
-                text = "Registrar Gasto",
-                fontSize = 28.sp,
-                style = TextStyle(color = MaterialTheme.colorScheme.onBackground)
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            errorMessage?.let {
-                Text(
-                    text = it,
-                    color = MaterialTheme.colorScheme.error,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-
-                AppOutlinedTextField(
-                    value = monto,
-                    onValueChange = { monto = it },
-                    label = "Monto (ej. 500)",
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                AppOutlinedTextField(
-                    value = descripcion,
-                    onValueChange = { descripcion = it },
-                    label = "Descripción",
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                AppOutlinedTextField(
-                    value = categoria,
-                    onValueChange = { categoria = it },
-                    label = "Categoría",
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Box(modifier = Modifier.fillMaxWidth().clickable { showDatePicker = true }) {
-                    AppOutlinedTextField(
-                        value = fecha,
-                        onValueChange = { },
-                        label = "Fecha",
-                        modifier = Modifier.fillMaxWidth(),
-                        readOnly = true,
-                        enabled = false,
-                        trailingIcon = {
-                            Icon(
-                                imageVector = Icons.Default.CalendarMonth,
-                                contentDescription = "Seleccionar fecha"
-                            )
-                        }
-                    )
-                    Box(modifier = Modifier.matchParentSize().clickable { showDatePicker = true })
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Button(
-                onClick = {
-                    val amountVal = monto.toDoubleOrNull()
-                    if (amountVal == null) {
-                        viewModel.setManualError("Monto inválido")
-                        return@Button
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text       = "registrar gasto",
+                            fontFamily = OneSliceFontFamily,
+                            fontSize   = 22.sp,
+                            color      = DarkOnBackground
+                        )
+                        Text(
+                            text       = "Registra tus salidas de dinero",
+                            fontFamily = FrostyFreshFontFamily,
+                            fontSize   = 14.sp,
+                            color      = DarkOnSurfaceVariant.copy(alpha = 0.8f)
+                        )
                     }
-                    if (descripcion.isBlank() || fecha.isBlank()) {
-                        viewModel.setManualError("Campos obligatorios")
-                        return@Button
-                    }
-
-                    viewModel.saveCashTransaction(
-                        amount = amountVal,
-                        desc = descripcion,
-                        cat = if (categoria.isBlank()) "otros" else categoria,
-                        date = fecha,
-                        type = "gasto",
-                        onComplete = {
-                            navController.popBackStack()
-                        }
-                    )
                 },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                enabled = !isLoading
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = DarkOnBackground)
+                    }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Transparent)
+            )
+        },
+        containerColor = Color.Transparent
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(FinlyTheme.gradients.mainBackground)
+                .padding(innerPadding)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(if (isLoading) "Guardando..." else "Guardar gasto")
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // ── Icono Ilustrativo ──
+                Box(
+                    modifier = Modifier
+                        .size(80.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(Color(0xFFFF4757).copy(alpha = 0.15f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.LocalAtm,
+                        contentDescription = null,
+                        tint = Color(0xFFFF4757),
+                        modifier = Modifier.size(40.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                // ── Formulario ──
+                Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    AppOutlinedTextField(
+                        value = monto,
+                        onValueChange = { monto = it },
+                        label = "monto del gasto",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    AppOutlinedTextField(
+                        value = descripcion,
+                        onValueChange = { descripcion = it },
+                        label = "descripción",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    AppOutlinedTextField(
+                        value = categoria,
+                        onValueChange = { categoria = it },
+                        label = "categoría (ej. comida, ocio)",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Box(modifier = Modifier.fillMaxWidth().clickable { showDatePicker = true }) {
+                        AppOutlinedTextField(
+                            value = fecha,
+                            onValueChange = { },
+                            label = "fecha",
+                            modifier = Modifier.fillMaxWidth(),
+                            readOnly = true,
+                            enabled = false,
+                            trailingIcon = {
+                                Icon(Icons.Default.CalendarMonth, null, tint = DarkPrimary)
+                            }
+                        )
+                        Box(modifier = Modifier.matchParentSize().clickable { showDatePicker = true })
+                    }
+                }
+
+                errorMessage?.let {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(text = it, color = MaterialTheme.colorScheme.error, fontSize = 14.sp)
+                }
+
+                Spacer(modifier = Modifier.height(40.dp))
+
+                // ── Botón Guardar ──
+                Button(
+                    onClick = {
+                        focusManager.clearFocus()
+                        val amountVal = monto.toDoubleOrNull()
+                        if (amountVal == null) {
+                            viewModel.setManualError("monto inválido")
+                            return@Button
+                        }
+                        if (descripcion.isBlank() || fecha.isBlank()) {
+                            viewModel.setManualError("campos obligatorios")
+                            return@Button
+                        }
+                        viewModel.saveCashTransaction(
+                            amount = amountVal,
+                            desc = descripcion,
+                            cat = if (categoria.isBlank()) "otros" else categoria,
+                            date = fecha,
+                            type = "gasto",
+                            onComplete = { navController.popBackStack() }
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = DarkPrimary),
+                    enabled = !isLoading
+                ) {
+                    Text(
+                        if (isLoading) "guardando..." else "guardar gasto",
+                        fontFamily = FrostyFreshFontFamily,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Spacer(modifier = Modifier.height(24.dp))
             }
         }
     }

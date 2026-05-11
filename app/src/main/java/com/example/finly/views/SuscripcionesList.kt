@@ -1,6 +1,7 @@
 package com.example.finly.views
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -9,12 +10,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Subscriptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -24,141 +28,186 @@ import com.example.finly.ui.theme.*
 import com.example.finly.utils.FrostyFreshFontFamily
 import com.example.finly.viewModels.ManualEntryViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SuscripcionesListView (
+fun SuscripcionesListView(
     navController: NavController,
     viewModel: ManualEntryViewModel = viewModel()
 ) {
     LaunchedEffect(Unit) { viewModel.loadAll() }
     val suscripciones = viewModel.suscripciones
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(FinlyTheme.gradients.mainBackground)
-            .padding(horizontal = 20.dp)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            Spacer(modifier = Modifier.height(48.dp))
-
-            // Solo la flecha en la parte superior
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Regresar",
-                tint = DarkOnBackground,
-                modifier = Modifier
-                    .size(28.dp)
-                    .clickable {
-                        navController.popBackStack()
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text       = "suscripciones",
+                            fontFamily = OneSliceFontFamily,
+                            fontSize   = 22.sp,
+                            color      = DarkOnBackground
+                        )
+                        Text(
+                            text       = "Administra tus pagos recurrentes",
+                            fontFamily = FrostyFreshFontFamily,
+                            fontSize   = 14.sp,
+                            color      = DarkOnSurfaceVariant.copy(alpha = 0.8f)
+                        )
                     }
+                },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = DarkOnBackground)
+                    }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = Color.Transparent
+                )
             )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Título
-            Text(
-                text = "Tus Suscripciones",
-                fontSize = 24.sp,
-                fontFamily = FrostyFreshFontFamily,
-                fontWeight = FontWeight.Bold,
-                style = TextStyle(color = DarkOnBackground)
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // LISTA
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingValues(bottom = 120.dp)
-            ) {
-                items(suscripciones) { sub ->
-                    SuscripcionesItem(sub)
+        },
+        containerColor = Color.Transparent
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(FinlyTheme.gradients.mainBackground)
+                .padding(innerPadding)
+        ) {
+            if (suscripciones.isEmpty()) {
+                Column(
+                    modifier = Modifier.align(Alignment.Center),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        Icons.Filled.Subscriptions, null,
+                        tint = DarkOnSurfaceVariant.copy(alpha = 0.3f),
+                        modifier = Modifier.size(64.dp)
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "No tienes suscripciones registradas",
+                        color = DarkOnSurfaceVariant.copy(alpha = 0.6f),
+                        fontFamily = FrostyFreshFontFamily
+                    )
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    items(suscripciones) { sub ->
+                        SuscripcionListItem(sub)
+                    }
+                    item { Spacer(modifier = Modifier.height(80.dp)) }
                 }
             }
-        }
 
-        // Botón AGREGAR con color más claro (DarkPrimary) para que resalte sobre las cards
-        Button(
-            onClick = {
-                navController.navigate("suscripciones_route")
-            },
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(bottom = 64.dp, end = 8.dp),
-            shape = RoundedCornerShape(24.dp),
-            elevation = ButtonDefaults.buttonElevation(8.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = DarkPrimary, // Tono claro (Azul cielo)
-                contentColor = DarkOnPrimary   // Texto oscuro para contraste
-            ),
-            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                fontFamily = FrostyFreshFontFamily,
-                text = "AGREGAR",
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp
-            )
+            // Botón AGREGAR (Diseño Login)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(24.dp)
+                    .height(54.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(Color(0xFF0866FF), Color(0xFF85B7EB))
+                        )
+                    )
+                    .clickable { navController.navigate("suscripciones_route") }
+                    .padding(horizontal = 24.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Add, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "agregar suscripción",
+                        fontFamily = FrostyFreshFontFamily,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-fun SuscripcionesItem(sub: com.example.finly.data.Suscripcion) {
+fun SuscripcionListItem(sub: com.example.finly.data.Suscripcion) {
+    val cardGradient = Brush.linearGradient(
+        colors = listOf(Color(0xFFE91E63), Color(0xFFFF5252)), // Rosa/Rojo vibrante para pagos
+        start = androidx.compose.ui.geometry.Offset(0f, 0f),
+        end = androidx.compose.ui.geometry.Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
+    )
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                color = DarkPrimaryContainer,
-                shape = RoundedCornerShape(20.dp)
-            )
-            .padding(20.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(cardGradient)
+            .border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(24.dp))
     ) {
-        Column {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "$${sub.monto.toInt()}",
-                    fontFamily = FrostyFreshFontFamily,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    style = TextStyle(color = DarkOnBackground)
+        // Capa de brillo diagonal
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.12f), Color.Transparent, Color.White.copy(alpha = 0.05f)),
+                        start = androidx.compose.ui.geometry.Offset(0f, 0f),
+                        end = androidx.compose.ui.geometry.Offset(1000f, 1000f)
+                    )
                 )
+        )
 
-                Text(
-                    text = sub.fechaCobro,
-                    fontFamily = FrostyFreshFontFamily,
-                    fontSize = 12.sp,
-                    style = TextStyle(color = DarkOnSurfaceVariant)
+        Row(
+            modifier = Modifier.padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(50.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.White.copy(alpha = 0.2f))
+                    .border(0.5.dp, Color.White.copy(alpha = 0.3f), RoundedCornerShape(16.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Filled.Subscriptions, null,
+                    tint = Color.White,
+                    modifier = Modifier.size(24.dp)
                 )
             }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
+            
+            Spacer(modifier = Modifier.width(16.dp))
+            
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = sub.nombre.lowercase(),
+                    fontFamily = FrostyFreshFontFamily,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+                Text(
+                    text = "${sub.frecuencia.lowercase()} · cobro: ${sub.fechaCobro}",
+                    fontFamily = FrostyFreshFontFamily,
+                    fontSize = 13.sp,
+                    color = Color.White.copy(alpha = 0.8f)
+                )
+            }
+            
             Text(
-                text = sub.nombre,
+                text = "$${sub.monto.toInt()}",
                 fontFamily = FrostyFreshFontFamily,
-                fontSize = 14.sp,
-                style = TextStyle(color = DarkOnSurfaceVariant)
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
             )
-
-             Text(
-                 text = sub.frecuencia,
-                 fontFamily = FrostyFreshFontFamily,
-                 fontSize = 14.sp,
-                 style = TextStyle(color = DarkOnSurfaceVariant)
-             )
         }
     }
 }

@@ -1,31 +1,34 @@
 package com.example.finly.views
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.finly.components.AppOutlinedTextField
-import com.example.finly.ui.theme.DarkOnBackground
-import com.example.finly.ui.theme.FinlyTheme
+import com.example.finly.ui.theme.*
 import com.example.finly.utils.FrostyFreshFontFamily
 import com.example.finly.viewModels.ManualEntryViewModel
 import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-
+import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,6 +36,7 @@ fun RecordatoriosView(
     navController: NavController,
     viewModel: ManualEntryViewModel = viewModel()
 ) {
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     var titulo by rememberSaveable { mutableStateOf("") }
     var fecha by rememberSaveable { mutableStateOf("") }
     var tipo by rememberSaveable { mutableStateOf("") }
@@ -40,12 +44,11 @@ fun RecordatoriosView(
     val errorMessage = viewModel.errorMessage
     val isLoading = viewModel.isLoading
 
-    // Estado para controlar el DatePicker
     var showDatePicker by remember { mutableStateOf(false) }
     val datePickerState = rememberDatePickerState()
-
-    // Formateador de fecha
-    val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+    val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).apply {
+        timeZone = TimeZone.getTimeZone("UTC")
+    }
 
     if (showDatePicker) {
         DatePickerDialog(
@@ -53,131 +56,146 @@ fun RecordatoriosView(
             confirmButton = {
                 TextButton(onClick = {
                     datePickerState.selectedDateMillis?.let { millis ->
-                        val selectedDate = Date(millis)
-                        fecha = formatter.format(selectedDate)
+                        // Corrección: Usar Calendar en UTC para evitar el desfase de un día
+                        val calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+                        calendar.timeInMillis = millis
+                        fecha = formatter.format(calendar.time)
                     }
                     showDatePicker = false
-                }) {
-                    Text("OK")
-                }
+                }) { Text("ok") }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) {
-                    Text("Cancelar")
-                }
+                TextButton(onClick = { showDatePicker = false }) { Text("cancelar") }
             }
-        ) {
-            DatePicker(state = datePickerState)
-        }
+        ) { DatePicker(state = datePickerState) }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(FinlyTheme.gradients.mainBackground)
-            .padding(20.dp)
-    ) {
-        // 🔙 Flecha regresar en la esquina superior izquierda
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = "Regresar",
-            tint = DarkOnBackground,
-            modifier = Modifier
-                .padding(top = 40.dp)
-                .size(28.dp)
-                .clickable {
-                    navController.popBackStack()
-                }
-                .align(Alignment.TopStart)
-        )
-
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-
-            Spacer(modifier = Modifier.height(80.dp))
-
-            Text(
-                fontFamily = FrostyFreshFontFamily,
-                text = "Registrar Recordatorio",
-                fontSize = 28.sp,
-                style = TextStyle(color = MaterialTheme.colorScheme.onBackground)
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text       = "nuevo recordatorio",
+                            fontFamily = OneSliceFontFamily,
+                            fontSize   = 22.sp,
+                            color      = DarkOnBackground
+                        )
+                        Text(
+                            text       = "Establece tus próximas alertas",
+                            fontFamily = FrostyFreshFontFamily,
+                            fontSize   = 14.sp,
+                            color      = DarkOnSurfaceVariant.copy(alpha = 0.8f)
+                        )
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = DarkOnBackground)
+                    }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Transparent)
             )
+        },
+        containerColor = Color.Transparent
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(FinlyTheme.gradients.mainBackground)
+                .padding(innerPadding)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(modifier = Modifier.height(20.dp))
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Mensaje de error
-            errorMessage?.let {
-                Text(
-                    text = it,
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // FORMULARIO
-            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-
-                AppOutlinedTextField(
-                    value = titulo,
-                    onValueChange = { titulo = it },
-                    label = "Titulo (ej. Pago internet)",
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                // Campo de fecha con clic para abrir calendario
-                Box(modifier = Modifier.fillMaxWidth().clickable { showDatePicker = true }) {
-                    AppOutlinedTextField(
-                        value = fecha,
-                        onValueChange = { },
-                        label = "Fecha",
-                        modifier = Modifier.fillMaxWidth(),
-                        readOnly = true,
-                        enabled = false,
-                        trailingIcon = {
-                            Icon(
-                                imageVector = Icons.Default.CalendarMonth,
-                                contentDescription = "Seleccionar fecha"
-                            )
-                        }
+                Box(
+                    modifier = Modifier
+                        .size(80.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(Color(0xFF0866FF).copy(alpha = 0.15f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.NotificationsActive,
+                        contentDescription = null,
+                        tint = Color(0xFF0866FF),
+                        modifier = Modifier.size(40.dp)
                     )
-                    Box(modifier = Modifier.matchParentSize().clickable { showDatePicker = true })
                 }
 
-                AppOutlinedTextField(
-                    value = tipo,
-                    onValueChange = { tipo = it },
-                    label = "Tipo (ej. pago/suscripción)",
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+                Spacer(modifier = Modifier.height(32.dp))
 
-            Spacer(modifier = Modifier.height(24.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    AppOutlinedTextField(
+                        value = titulo,
+                        onValueChange = { titulo = it },
+                        label = "título (ej. pago de renta)",
+                        modifier = Modifier.fillMaxWidth()
+                    )
 
-            // BOTÓN
-            Button(
-                onClick = {
-                    if (titulo.isBlank() || fecha.isBlank() || tipo.isBlank()) {
-                        viewModel.errorMessage = "Campos incompletos"
-                        return@Button
+                    Box(modifier = Modifier.fillMaxWidth().clickable { showDatePicker = true }) {
+                        AppOutlinedTextField(
+                            value = fecha,
+                            onValueChange = { },
+                            label = "fecha de la alerta",
+                            modifier = Modifier.fillMaxWidth(),
+                            readOnly = true,
+                            enabled = false,
+                            trailingIcon = {
+                                Icon(Icons.Default.CalendarMonth, null, tint = DarkPrimary)
+                            }
+                        )
+                        Box(modifier = Modifier.matchParentSize().clickable { showDatePicker = true })
                     }
 
-                    viewModel.saveReminder(
-                        titulo = titulo,
-                        fecha = fecha,
-                        tipo = tipo,
-                        onComplete = {
-                            navController.popBackStack()
-                        }
+                    AppOutlinedTextField(
+                        value = tipo,
+                        onValueChange = { tipo = it },
+                        label = "tipo de recordatorio (ej. pago)",
+                        modifier = Modifier.fillMaxWidth()
                     )
-                },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                enabled = !isLoading
-            ) {
-                Text(if (isLoading) "Guardando..." else "Guardar recordatorio")
+                }
+
+                errorMessage?.let {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(text = it, color = MaterialTheme.colorScheme.error, fontSize = 14.sp)
+                }
+
+                Spacer(modifier = Modifier.height(40.dp))
+
+                Button(
+                    onClick = {
+                        focusManager.clearFocus()
+                        if (titulo.isBlank() || fecha.isBlank() || tipo.isBlank()) {
+                            viewModel.errorMessage = "campos obligatorios"
+                            return@Button
+                        }
+                        viewModel.saveReminder(
+                            titulo = titulo,
+                            fecha = fecha,
+                            tipo = tipo,
+                            onComplete = { navController.popBackStack() }
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = DarkPrimary),
+                    enabled = !isLoading
+                ) {
+                    Text(
+                        if (isLoading) "guardando..." else "guardar recordatorio",
+                        fontFamily = FrostyFreshFontFamily,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Spacer(modifier = Modifier.height(24.dp))
             }
         }
     }

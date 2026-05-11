@@ -269,7 +269,8 @@ fun HormigaCardMejorada(summary: HormigaSummary?) {
                     modifier         = Modifier
                         .size(54.dp)
                         .clip(RoundedCornerShape(18.dp))
-                        .background(Color(0xFFFF4757).copy(alpha = 0.12f)),
+                        .background(Color.White.copy(alpha = 0.35f))
+                        .border(1.dp, Color(0xFFFF4757).copy(alpha = 0.4f), RoundedCornerShape(18.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text("🐜", fontSize = 26.sp)
@@ -299,7 +300,8 @@ fun HormigaCardMejorada(summary: HormigaSummary?) {
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(10.dp))
-                        .background(Color(0xFFFF4757).copy(alpha = 0.12f))
+                        .background(Color.White.copy(alpha = 0.35f))
+                        .border(1.dp, Color(0xFFFF4757).copy(alpha = 0.4f), RoundedCornerShape(10.dp))
                         .padding(8.dp)
                 ) {
                     Icon(
