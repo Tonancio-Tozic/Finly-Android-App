@@ -1,44 +1,55 @@
 package com.example.finly.views
 
+import androidx.compose.animation.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CreditCard
+import androidx.compose.material.icons.automirrored.filled.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.example.finly.components.*
 import com.example.finly.ui.theme.*
 import com.example.finly.utils.FrostyFreshFontFamily
-import com.example.finly.viewModels.DashboardViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TarjetasListView(
     navController: NavController,
-    viewModel: DashboardViewModel = viewModel()
+    viewModel: com.example.finly.viewModels.StatementsViewModel = viewModel()
 ) {
-    LaunchedEffect(Unit) { viewModel.loadDashboardData() }
+    LaunchedEffect(Unit) { viewModel.loadAllStatementData() }
 
-    val bankAccounts = viewModel.dashboardData?.bankAccounts ?: emptyList()
-    val creditCards  = viewModel.dashboardData?.creditCards ?: emptyList()
+    val bankAccounts = viewModel.bankAccounts
+    val creditCards  = viewModel.creditCards
     val isLoading    = viewModel.isLoading
     val error        = viewModel.errorMessage
     
     var selectedTab by remember { mutableIntStateOf(2) }
+    var showUploadDialog by remember { mutableStateOf(false) }
+
+    if (showUploadDialog) {
+        UploadEstadosDialog { showUploadDialog = false }
+    }
 
     Scaffold(
         topBar = {
@@ -52,7 +63,7 @@ fun TarjetasListView(
                             color      = DarkOnBackground
                         )
                         Text(
-                            text       = "Cuentas y plásticos registrados",
+                            text       = "Cuentas y tarjetas registradas",
                             fontFamily = FrostyFreshFontFamily,
                             fontSize   = 14.sp,
                             color      = DarkOnSurfaceVariant.copy(alpha = 0.8f)
@@ -88,72 +99,165 @@ fun TarjetasListView(
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center), color = DarkPrimary)
             } else if (error != null) {
                 Text(text = error, color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Center).padding(20.dp))
-            } else if (bankAccounts.isEmpty() && creditCards.isEmpty()) {
-                Text("No hay tarjetas registradas", modifier = Modifier.align(Alignment.Center), color = DarkOnSurfaceVariant)
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    items(bankAccounts) { account ->
-                        TarjetaItem(
-                            titular = viewModel.dashboardData?.user?.name ?: "Titular",
-                            banco = account.name,
-                            numero = "**** ****", // Oculto por seguridad
-                            tipo = "Débito",
-                            balance = account.balance,
-                            currency = account.currency
+                    item {
+                        // Acciones rápidas (Subir Estado)
+                        MovimientoItemOption(
+                            titulo = "subir estados de cuenta",
+                            descripcion = "Sincroniza tus tarjetas automáticamente",
+                            icon = Icons.Filled.CloudUpload,
+                            color = Color(0xFF0866FF),
+                            onClick = { showUploadDialog = true }
                         )
                     }
-                    items(creditCards) { card ->
-                        TarjetaItem(
-                            titular = viewModel.dashboardData?.user?.name ?: "Titular",
-                            banco = card.name,
-                            numero = "**** ****",
-                            tipo = "Crédito",
-                            balance = card.balance,
-                            currency = "MXN"
-                        )
+
+                    item {
+                        // Acción 2: Agregar Tarjeta (Estilo Login, integrado en la lista)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(54.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(
+                                    Brush.horizontalGradient(
+                                        listOf(Color(0xFF0866FF), Color(0xFF85B7EB))
+                                    )
+                                )
+                                .clickable { navController.navigate("tarjetas_route") },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Add, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = "agregar tarjeta",
+                                    fontFamily = FrostyFreshFontFamily,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                            }
+                        }
+                    }
+
+                    // ── CUENTAS BANCARIAS ──────────────────
+                    if (bankAccounts.isNotEmpty()) {
+                        item { HistorialListHeader("Cuentas de débito") }
+                        items(bankAccounts) { account ->
+                            TarjetaItemHistorial(
+                                titular  = account.titular ?: "Titular",
+                                banco    = account.banco,
+                                numero   = account.accountNumber ?: "**** ****",
+                                tipo     = "Débito",
+                                balance  = 0.0,
+                                currency = account.currency,
+                                periodos = account.periods.map { it.periodo ?: "Sin nombre" }
+                            )
+                        }
+                    }
+
+                    // ── TARJETAS DE CRÉDITO ───────────────
+                    if (creditCards.isNotEmpty()) {
+                        item { Spacer(modifier = Modifier.height(8.dp)) }
+                        item { HistorialListHeader("Tarjetas de crédito") }
+                        items(creditCards) { card ->
+                            TarjetaItemHistorial(
+                                titular  = card.titular ?: "Titular",
+                                banco    = card.banco,
+                                numero   = "**** ${card.cardNumberLast4 ?: "XXXX"}",
+                                tipo     = "Crédito",
+                                balance  = 0.0,
+                                currency = card.currency,
+                                periodos = card.periods?.map { it.periodo ?: "Sin nombre" } ?: emptyList()
+                            )
+                        }
                     }
                     
                     item { Spacer(modifier = Modifier.height(80.dp)) }
                 }
-            }
-
-            // Botón flotante para agregar
-            Button(
-                onClick = { navController.navigate("tarjetas_route") },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(24.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = DarkPrimary)
-            ) {
-                Icon(Icons.Default.Add, null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("AGREGAR", fontWeight = FontWeight.Bold)
             }
         }
     }
 }
 
 @Composable
-fun TarjetaItem(
+fun HistorialListHeader(text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp, start = 4.dp)) {
+        Box(
+            modifier = Modifier
+                .size(4.dp, 16.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(Brush.verticalGradient(listOf(Color(0xFF0866FF), Color(0xFF85B7EB))))
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = text.lowercase(),
+            style = TextStyle(fontFamily = FrostyFreshFontFamily, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = DarkPrimary)
+        )
+    }
+}
+
+@Composable
+fun TarjetaItemHistorial(
     titular: String,
     banco: String,
     numero: String,
     tipo: String,
     balance: Double,
-    currency: String
+    currency: String,
+    periodos: List<String>
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = DarkSurfaceVariant.copy(alpha = 0.35f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, DarkOutline.copy(alpha = 0.1f))
+    var expanded by remember { mutableStateOf(false) }
+    val isCredit = tipo.contains("Crédito", ignoreCase = true)
+    
+    // Gradientes diagonales premium
+    val cardGradient = if (isCredit) {
+        Brush.linearGradient(
+            colors = listOf(Color(0xFF0866FF), Color(0xFF00D2FF)),
+            start = Offset(0f, 0f),
+            end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
+        )
+    } else {
+        Brush.linearGradient(
+            colors = listOf(Color(0xFF042C53), Color(0xFF3B82F6)),
+            start = Offset(0f, 0f),
+            end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
+        )
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(cardGradient)
+            // Borde de luz para separación total del fondo
+            .border(
+                width = 1.2.dp,
+                color = Color.White.copy(alpha = 0.25f),
+                shape = RoundedCornerShape(24.dp)
+            )
+            .clickable { expanded = !expanded }
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
+        // Capa de brillo diagonal (Shine effect)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.1f), Color.Transparent, Color.White.copy(alpha = 0.05f)),
+                        start = Offset(0f, 0f),
+                        end = Offset(1000f, 1000f)
+                    )
+                )
+        )
+
+        Column(modifier = Modifier.padding(24.dp)) {
+            // Header: Banco + Tipo + Icono
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -163,44 +267,156 @@ fun TarjetaItem(
                     Text(
                         text = banco,
                         fontFamily = FrostyFreshFontFamily,
-                        fontSize = 18.sp,
+                        fontSize   = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = DarkOnBackground
+                        color      = Color.White
                     )
                     Text(
                         text = tipo,
                         fontFamily = FrostyFreshFontFamily,
-                        fontSize = 12.sp,
-                        color = DarkPrimary
+                        fontSize   = 12.sp,
+                        color      = Color.White.copy(alpha = 0.85f),
+                        letterSpacing = 0.5.sp
                     )
                 }
-                Icon(Icons.Default.CreditCard, null, tint = DarkPrimary, modifier = Modifier.size(32.dp))
+                
+                // Icono con efecto glass profundo
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color.White.copy(alpha = 0.18f))
+                        .border(0.5.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = if(isCredit) Icons.Default.CreditCard else Icons.Default.AccountBalance,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
             }
             
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(28.dp))
             
+            // Número de tarjeta con espaciado pro
             Text(
                 text = numero,
                 fontFamily = FrostyFreshFontFamily,
-                fontSize = 20.sp,
-                letterSpacing = 2.sp,
-                color = DarkOnBackground
+                fontSize = 24.sp,
+                letterSpacing = 2.5.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                modifier = Modifier.shadow(2.dp, RoundedCornerShape(4.dp), ambientColor = Color.Black)
             )
             
-            Spacer(modifier = Modifier.height(12.dp))
-            
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Fila inferior: Titular + Flecha expansión
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Bottom
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("Titular", fontSize = 10.sp, color = DarkOnSurfaceVariant)
-                    Text(titular, fontFamily = FrostyFreshFontFamily, fontSize = 14.sp, color = DarkOnBackground)
+                    Text(
+                        text = "titular",
+                        fontFamily = FrostyFreshFontFamily,
+                        fontSize = 11.sp,
+                        color = Color.White.copy(alpha = 0.7f),
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = titular,
+                        fontFamily = FrostyFreshFontFamily,
+                        fontSize   = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color      = Color.White
+                    )
                 }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text("Saldo", fontSize = 10.sp, color = DarkOnSurfaceVariant)
-                    Text("$${"%.2f".format(balance)} $currency", fontFamily = OneSliceFontFamily, fontSize = 20.sp, color = DarkOnBackground)
+                
+                // Botón de expansión más visible
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.1f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+            
+            // ── Lista de periodos (Desplegable con diseño limpio) ───
+            AnimatedVisibility(
+                visible = expanded,
+                enter   = fadeIn() + expandVertically()
+            ) {
+                Column(modifier = Modifier.padding(top = 20.dp)) {
+                    HorizontalDivider(color = Color.White.copy(alpha = 0.2f))
+                    Spacer(modifier = Modifier.height(16.dp))
+                    
+                    Text(
+                        text = "historial de estados",
+                        fontFamily = FrostyFreshFontFamily,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White.copy(alpha = 0.9f)
+                    )
+                    
+                    if (periodos.isEmpty()) {
+                        Text(
+                            "Sin archivos procesados aún",
+                            fontFamily = FrostyFreshFontFamily,
+                            fontSize = 13.sp,
+                            color = Color.White.copy(alpha = 0.6f),
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                    } else {
+                        Column(
+                            modifier = Modifier.padding(top = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            periodos.forEach { period ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color.White.copy(alpha = 0.15f))
+                                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.History, 
+                                        contentDescription = null, 
+                                        tint = Color.White, 
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Text(
+                                        text = period,
+                                        fontFamily = FrostyFreshFontFamily,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = Color.White
+                                    )
+                                    Spacer(modifier = Modifier.weight(1f))
+                                    Icon(
+                                        imageVector = Icons.Default.ChevronRight,
+                                        contentDescription = null,
+                                        tint = Color.White.copy(alpha = 0.5f),
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

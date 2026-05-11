@@ -114,8 +114,14 @@ fun EstadisticasView(
                         it.amount != null && it.amount != 0.0 && !it.amountFormatted.isNullOrEmpty() && !it.amountFormatted.contains("NaN")
                     }
                     
-                    val expenses      = validTransactions.filter { it.type == "expense" || it.tipoMovimiento == "gasto" }
-                    val incomes       = validTransactions.filter { it.type == "income" || it.tipoMovimiento == "ingreso" }
+                    val expenses      = validTransactions.filter { 
+                        it.type == "expense" || it.tipoMovimiento == "gasto" || 
+                        it.direction == "out" || it.direction == "charge" || it.direction == "debit"
+                    }
+                    val incomes       = validTransactions.filter { 
+                        it.type == "income" || it.tipoMovimiento == "ingreso" ||
+                        it.direction == "in" || it.direction == "credit" || it.direction == "payment" || it.direction == "refund"
+                    }
                     val payments      = validTransactions.filter { it.type == "payment" }
 
                     val totalExpenses = expenses.sumOf { kotlin.math.abs(it.amount ?: 0.0) }
@@ -124,7 +130,7 @@ fun EstadisticasView(
                     val totalAll      = (totalExpenses + totalIncome + totalPayments).coerceAtLeast(1.0)
 
                     val byCategory = expenses
-                        .groupBy { it.categoryLabel ?: "Otros" }
+                        .groupBy { it.categoryLabel ?: it.category ?: "Otros" }
                         .map { (label, items) ->
                             Triple(
                                 label,
@@ -136,15 +142,15 @@ fun EstadisticasView(
                         .take(5)
 
                     val topMerchants = expenses
-                        .groupBy { it.merchant ?: "Otros" }
+                        .groupBy { it.merchant ?: it.description ?: "Otros" }
                         .mapValues { it.value.sumOf { t -> kotlin.math.abs(t.amount ?: 0.0) } }
                         .toList()
                         .sortedByDescending { it.second }
                         .take(5)
 
                     val byDate = expenses
-                        .filter { it.date != null && it.dateRaw != null }
-                        .groupBy { it.date!! }
+                        .filter { it.date != null }
+                        .groupBy { it.date!!.split(" ")[0].split("T")[0] }
                         .map { (date, items) ->
                             date to items.sumOf { kotlin.math.abs(it.amount ?: 0.0) }
                         }
@@ -366,7 +372,7 @@ fun HormigasListMejorada(hormigas: List<DetailedTransaction>) {
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text       = tx.merchant ?: "Desconocido",
+                            text       = tx.merchant ?: tx.description ?: "Otros",
                             fontFamily = FrostyFreshFontFamily,
                             fontSize   = 13.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -503,13 +509,16 @@ fun LineChartCardMejorada(byDate: List<Pair<String, Double>>) {
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(130.dp)
+                    .height(160.dp) // Aumentado para dar espacio a los montos
             ) {
                 val w     = size.width
                 val h     = size.height
+                val paddingY = 30.dp.toPx() // Espacio arriba para los montos
+                val chartH = h - paddingY
+                
                 val stepX = w / (byDate.size - 1).coerceAtLeast(1)
                 val pts   = byDate.mapIndexed { i, (_, v) ->
-                    Offset(i * stepX, h - (v.toFloat() / maxVal) * h * animPct)
+                    Offset(i * stepX, h - (v.toFloat() / maxVal) * chartH * animPct)
                 }
 
                 if (pts.size >= 2) {
@@ -524,7 +533,7 @@ fun LineChartCardMejorada(byDate: List<Pair<String, Double>>) {
                         path  = area,
                         brush = Brush.verticalGradient(
                             listOf(blue2.copy(alpha = 0.35f), Color.Transparent),
-                            startY = 0f, endY = h
+                            startY = paddingY, endY = h
                         )
                     )
 
@@ -547,36 +556,39 @@ fun LineChartCardMejorada(byDate: List<Pair<String, Double>>) {
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // Labels de fechas
+            // Labels con fecha y monto
             Row(
                 modifier              = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                byDate.forEach { (date, _) ->
+                byDate.forEach { (date, amount) ->
                     val displayDate = try {
                         val parts = date.split(Regex("[/-]"))
-                        if (parts.size >= 2) {
-                            if (parts[0].length == 4) { // YYYY-MM-DD
-                                "${parts[2]}/${parts[1]}"
-                            } else { // DD/MM/YYYY
-                                "${parts[0]}/${parts[1]}"
-                            }
-                        } else {
-                            if (date.length >= 5) date.take(5) else date
-                        }
+                        if (parts.size >= 3) {
+                            if (parts[0].length == 4) "${parts[2]}/${parts[1]}" else "${parts[0]}/${parts[1]}"
+                        } else date.takeLast(5)
                     } catch (e: Exception) {
                         date.takeLast(5)
                     }
 
-                    Text(
-                        text       = displayDate,
-                        fontFamily = FrostyFreshFontFamily,
-                        fontSize   = 10.sp,
-                        color      = DarkOnSurfaceVariant,
-                        textAlign  = TextAlign.Center
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text       = "$${amount.toInt()}",
+                            fontFamily = FrostyFreshFontFamily,
+                            fontSize   = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color      = Color.White
+                        )
+                        Text(
+                            text       = displayDate,
+                            fontFamily = FrostyFreshFontFamily,
+                            fontSize   = 9.sp,
+                            color      = DarkOnSurfaceVariant.copy(alpha = 0.7f),
+                            textAlign  = TextAlign.Center
+                        )
+                    }
                 }
             }
         }
@@ -650,9 +662,9 @@ fun CategoriasBarCardMejorada(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(5.dp)
+                                .height(6.dp)
                                 .clip(RoundedCornerShape(3.dp))
-                                .background(DarkPrimaryContainer.copy(alpha = 0.5f))
+                                .background(DarkPrimaryContainer.copy(alpha = 0.8f))
                         ) {
                             Box(
                                 modifier = Modifier
@@ -661,7 +673,7 @@ fun CategoriasBarCardMejorada(
                                     .clip(RoundedCornerShape(3.dp))
                                     .background(
                                         Brush.horizontalGradient(
-                                            listOf(color.copy(alpha = 0.5f), color)
+                                            listOf(color.copy(alpha = 0.7f), color)
                                         )
                                     )
                             )

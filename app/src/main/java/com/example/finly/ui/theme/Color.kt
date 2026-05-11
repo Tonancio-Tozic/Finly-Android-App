@@ -33,23 +33,23 @@ val LightOutline = Color(0xFF042C53)
 val DarkPrimary = Color(0xFF85B7EB)            // Azul Intenso (Contraste)
 val DarkOnPrimary = Color(0xFFFFFFFF)
 
-val DarkPrimaryContainer = Color(0xFF042C53)
+val DarkPrimaryContainer = Color(0xFF06325C)
 val DarkOnPrimaryContainer = Color(0xFFFFFFFF)
 
 val DarkSecondary = Color(0xFF0866FF)          // Azul Claro (Original)
 val DarkOnSecondary = Color(0xFF042C53)
 
-val DarkBackground = Color(0xFF042C53)
-val DarkBackgroundEnd = Color(0xFF185FA5)
+val DarkBackground = Color(0xFF06325C)
+val DarkBackgroundEnd = Color(0xFF1E5B94)
 
 val DarkBackgroundGradient = Brush.verticalGradient(
-    0.34f to DarkBackground,
-    0.95f to DarkBackgroundEnd
+    0.2f to DarkBackground,
+    1.0f to DarkBackgroundEnd
 )
 
 val DarkOnBackground = Color(0xFFFFFFFF)
 
-val DarkSurface = Color(0xFF042C53)
+val DarkSurface = Color(0xFF06325C)
 val DarkOnSurface = Color(0xFFFFFFFF)
 
 val DarkSurfaceVariant = Color(0xFF4277AC)
