@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -31,6 +32,8 @@ fun IngresosListView(
 ) {
     LaunchedEffect(Unit) { viewModel.loadAll() }
     val ingresos = viewModel.ingresos
+    val isLoading = viewModel.isLoading
+    val error = viewModel.errorMessage
 
     Box(
         modifier = Modifier
@@ -60,7 +63,7 @@ fun IngresosListView(
             // Título
             Text(
                 fontFamily = FrostyFreshFontFamily,
-                text = "Tus Ingresos de este mes",
+                text = "Tus Ingresos",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 style = TextStyle(color = DarkOnBackground)
@@ -68,14 +71,28 @@ fun IngresosListView(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // LISTA
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingValues(bottom = 120.dp)
-            ) {
-                items(ingresos) { ingreso ->
-                    IngresoItem(ingreso)
+            if (isLoading) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = DarkPrimary)
+                }
+            } else if (error != null) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(error, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+                }
+            } else if (ingresos.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("No hay ingresos registrados", color = DarkOnSurfaceVariant)
+                }
+            } else {
+                // LISTA
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(bottom = 120.dp)
+                ) {
+                    items(ingresos) { ingreso ->
+                        IngresoItem(ingreso)
+                    }
                 }
             }
         }

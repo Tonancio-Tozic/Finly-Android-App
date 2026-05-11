@@ -165,6 +165,9 @@ fun UserAvatarMenu(
                 },
                 onClick = {
                     menuExpanded = false
+                    val context = navController.context
+                    val sessionManager = com.example.finly.utils.SessionManager(context)
+                    sessionManager.logout()
                     navController.navigate("login_route") {
                         popUpTo(0) { inclusive = true }
                     }
