@@ -1,6 +1,6 @@
 package com.example.finly.views
 
-
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -64,19 +64,20 @@ private fun categoryIcon(category: String): ImageVector = when (category.lowerca
 }
 
 private fun categoryColor(index: Int): Color = when (index % 6) {
-    0    -> Color(0xFF007AFF) // Azul Eléctrico
-    1    -> Color(0xFF00D2FF) // Cian Neón
-    2    -> Color(0xFF5AC8FA) // Azul Turquesa
-    3    -> Color(0xFF1D4ED8) // Azul Cobalto Vibrante
-    4    -> Color(0xFF00C7FF) // Azul Celeste Brillante
-    else -> Color(0xFF3498DB) // Azul Acero Claro
+    0    -> Color(0xFF85B7EB)
+    1    -> Color(0xFF0866FF)
+    2    -> Color(0xFF08508F)
+    3    -> Color(0xFF185FA5)
+    4    -> Color(0xFF4277AC)
+    else -> Color(0xFF042C53)
 }
 
 // ── Avatar con menú desplegable ───────────────────────────
 @Composable
 fun UserAvatarMenu(
     userName: String,
-    navController: NavController
+    navController: NavController,
+    onUploadEstados: () -> Unit
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     val initial = userName.firstOrNull()?.uppercaseChar() ?: 'U'
@@ -234,7 +235,7 @@ fun DashboardView(
                         .sortedByDescending { it.date ?: it.transactionDate ?: "" }
 
                     val byCategory = allTransactions
-                        .filter { it.direction == "out" || it.direction == "expense" || it.direction == "charge" }
+                        .filter { it.direction == "out" || it.direction == "expense" || it.direction == "charge" || it.direction == "debit" }
                         .groupBy { it.categoryLabel ?: it.category }
                         .mapValues { entry -> entry.value.sumOf { it.amount } }
                         .toList()
@@ -287,7 +288,8 @@ fun DashboardView(
                             // Avatar con menú
                             UserAvatarMenu(
                                 userName       = data.user.name ?: "Usuario",
-                                navController  = navController
+                                navController  = navController,
+                                onUploadEstados = { }
                             )
                         }
 
@@ -654,36 +656,35 @@ fun GastosCategoryCard(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // ── Chips de leyenda horizontal (Centrados y más grandes) ───
+            // ── Chips de leyenda horizontal ───────────────
+            // Mostramos las top 4 en una row de chips compactos
             Row(
                 modifier              = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment     = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 slices.take(4).forEach { slice ->
                     val pct = if (totalExpenses > 0)
                         (slice.value / totalExpenses * 100).toInt() else 0
                     Row(
                         modifier = Modifier
-                            .padding(horizontal = 5.dp)
                             .clip(RoundedCornerShape(20.dp))
-                            .background(Color.White.copy(alpha = 0.1f))
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                            .background(slice.color.copy(alpha = 0.15f))
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(8.dp)
+                                .size(6.dp)
                                 .clip(CircleShape)
                                 .background(slice.color)
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text       = "$pct%",
                             fontFamily = FrostyFreshFontFamily,
-                            fontSize   = 14.sp,
+                            fontSize   = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            color      = Color.White
+                            color      = slice.color
                         )
                     }
                 }
@@ -709,20 +710,19 @@ fun GastosCategoryCard(
                         modifier          = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Ícono sobre base clara suavizada para contraste
+                        // Ícono con fondo coloreado
                         Box(
                             modifier = Modifier
-                                .size(44.dp)
+                                .size(38.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White.copy(alpha = 0.35f)) // Bajado de 0.85f a 0.35f
-                                .border(1.dp, color.copy(alpha = 0.4f), RoundedCornerShape(12.dp)),
+                                .background(color.copy(alpha = 0.18f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector        = categoryIcon(cat),
                                 contentDescription = null,
-                                tint               = color, // El azul resalta perfecto sobre blanco
-                                modifier           = Modifier.size(22.dp)
+                                tint               = color,
+                                modifier           = Modifier.size(18.dp)
                             )
                         }
 
@@ -757,22 +757,22 @@ fun GastosCategoryCard(
 
                             Spacer(modifier = Modifier.height(5.dp))
 
-                            // Barra con gradiente animada (Más gruesa y oscura)
+                            // Barra con gradiente animada
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(7.dp)
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .background(Color.Black.copy(alpha = 0.3f))
+                                    .height(5.dp)
+                                    .clip(RoundedCornerShape(3.dp))
+                                    .background(DarkPrimaryContainer.copy(alpha = 0.5f))
                             ) {
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth(animRatio)
                                         .fillMaxHeight()
-                                        .clip(RoundedCornerShape(4.dp))
+                                        .clip(RoundedCornerShape(3.dp))
                                         .background(
                                             Brush.horizontalGradient(
-                                                listOf(color.copy(alpha = 0.8f), color)
+                                                listOf(color.copy(alpha = 0.5f), color)
                                             )
                                         )
                                 )
@@ -800,7 +800,7 @@ fun RecentTransactionsCard(transactions: List<Transaction>) {
     FinlyCard {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
             transactions.forEachIndexed { index, tx ->
-                val isIncome = tx.direction == "in" || tx.direction == "income"
+                val isIncome = tx.direction == "in" || tx.direction == "income" || tx.direction == "credit"
                 val amtColor = if (isIncome) Color(0xFF4CAF50) else Color(0xFFFF4757)
                 val amtSign  = if (isIncome) "+" else "-"
 
@@ -850,7 +850,7 @@ fun RecentTransactionsCard(transactions: List<Transaction>) {
                             text       = (tx.categoryLabel ?: tx.category)
                                 .lowercase()
                                 .replaceFirstChar { it.uppercase() } +
-                                " · " + (tx.date?.take(10) ?: ""),
+                                " · " + ((tx.transactionDate ?: tx.date)?.take(10) ?: ""),
                             fontFamily = FrostyFreshFontFamily,
                             fontSize   = 11.sp,
                             color      = DarkOnSurfaceVariant.copy(alpha = 0.6f)
