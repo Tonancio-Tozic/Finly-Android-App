@@ -209,10 +209,15 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
                         val requestFile = RequestBody.create(MediaType.parse(mimeType), bytes)
                         val part = MultipartBody.Part.createFormData("file", fileName, requestFile)
                         
-                        if (isCreditCard) {
+                        val response = if (isCreditCard) {
                             apiService.uploadCreditCardStatement(uuid, part)
                         } else {
                             apiService.uploadStatement(uuid, part)
+                        }
+
+                        if (response.status?.lowercase() == "error") {
+                            errorMessage = response.description ?: "Error desconocido al procesar el archivo"
+                            return@launch // Detenemos la subida si hay error en un archivo
                         }
                     }
                 }

@@ -21,5 +21,6 @@ data class Recordatorio(
 
 data class SaveResponse(
     val status: String,
-    val message: String? = null
+    val message: String? = null,
+    val description: String? = null
 )
