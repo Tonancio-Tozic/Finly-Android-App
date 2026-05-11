@@ -222,6 +222,7 @@ fun MovimientoItemOption(
 @Composable
 fun UploadEstadosDialog(
     viewModel: ManualEntryViewModel = viewModel(),
+    isCreditCard: Boolean = false,
     onDismiss: () -> Unit
 ) {
     var selectedFiles by remember { mutableStateOf<List<Uri>>(emptyList()) }
@@ -418,7 +419,7 @@ fun UploadEstadosDialog(
                 Button(
                     onClick  = {
                         if (selectedFiles.isNotEmpty()) {
-                            viewModel.uploadStatements(selectedFiles) {
+                            viewModel.uploadStatements(selectedFiles, isCreditCard) {
                                 // No cerramos para que vea el mensaje de éxito
                             }
                         }

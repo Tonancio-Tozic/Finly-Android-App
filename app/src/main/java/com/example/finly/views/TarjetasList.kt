@@ -34,6 +34,7 @@ import androidx.navigation.NavController
 import com.example.finly.ui.theme.*
 import com.example.finly.utils.FrostyFreshFontFamily
 import com.example.finly.viewModels.TarjetasViewModel
+import com.example.finly.viewModels.ManualEntryViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,7 +53,16 @@ fun TarjetasListView(
     var showUploadDialog by remember { mutableStateOf(false) }
 
     if (showUploadDialog) {
-        UploadEstadosDialog { showUploadDialog = false }
+        // Obtenemos una instancia para limpiar el estado
+        val manualViewModel: com.example.finly.viewModels.ManualEntryViewModel = viewModel()
+        LaunchedEffect(Unit) {
+            manualViewModel.resetUploadState()
+        }
+        UploadEstadosDialog(
+            viewModel = manualViewModel,
+            isCreditCard = true,
+            onDismiss = { showUploadDialog = false }
+        )
     }
 
     Scaffold(

@@ -191,12 +191,12 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
-    fun uploadStatements(uris: List<Uri>, onComplete: () -> Unit) {
+    fun uploadStatements(uris: List<Uri>, isCreditCard: Boolean = false, onComplete: () -> Unit) {
         val uuid = sessionManager.getUserId() ?: return
         viewModelScope.launch {
             isLoading = true
             errorMessage = null
-            successMessage = null // Limpiamos mensaje previo antes de empezar
+            successMessage = null
             try {
                 uris.forEach { uri ->
                     val inputStream = getApplication<Application>().contentResolver.openInputStream(uri)
@@ -208,7 +208,12 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
                         val mimeType = getApplication<Application>().contentResolver.getType(uri) ?: "application/octet-stream"
                         val requestFile = RequestBody.create(MediaType.parse(mimeType), bytes)
                         val part = MultipartBody.Part.createFormData("file", fileName, requestFile)
-                        apiService.uploadStatement(uuid, part)
+                        
+                        if (isCreditCard) {
+                            apiService.uploadCreditCardStatement(uuid, part)
+                        } else {
+                            apiService.uploadStatement(uuid, part)
+                        }
                     }
                 }
                 successMessage = "Estados cargados correctamente"
