@@ -47,6 +47,7 @@ fun AppNavigation() {
         composable("movimientos_route") { MovimientosView(navController = navController) }
         composable("historial_estados_route") { HistorialEstadosView(navController = navController) }
         composable("all_transactions_route") { AllTransactionsView(navController = navController) }
+        composable("bancosList_route") { BancosListView(navController = navController) }
 
         // Módulo de Gastos
         composable("gastos_route") { GastosView(navController = navController) }

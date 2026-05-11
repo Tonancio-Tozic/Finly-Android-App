@@ -92,6 +92,17 @@ fun DatosView(navController: NavController) {
                 onClick     = { navController.navigate("movimientos_route") }
             )
 
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Cuentas Bancarias
+            DatosCardPremium(
+                titulo      = "cuentas bancarias",
+                descripcion = "administra tus cuentas de débito y ahorros",
+                icon        = Icons.Filled.AccountBalance,
+                iconColor   = Color(0xFF0866FF),
+                onClick     = { navController.navigate("bancosList_route") }
+            )
+
             Spacer(modifier = Modifier.height(28.dp))
 
             // ── Sección: Administración ───────────────────

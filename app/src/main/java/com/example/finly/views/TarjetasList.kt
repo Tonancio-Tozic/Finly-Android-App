@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import com.example.finly.components.*
 import com.example.finly.ui.theme.*
 import com.example.finly.utils.FrostyFreshFontFamily
 
@@ -39,7 +38,6 @@ fun TarjetasListView(
 ) {
     LaunchedEffect(Unit) { viewModel.loadAllStatementData() }
 
-    val bankAccounts = viewModel.bankAccounts
     val creditCards  = viewModel.creditCards
     val isLoading    = viewModel.isLoading
     val error        = viewModel.errorMessage
@@ -145,11 +143,9 @@ fun TarjetasListView(
                         }
                     }
 
-                    // ── CUENTAS BANCARIAS (ELIMINADAS DE ESTA VISTA POR PETICIÓN) ──
-                    // Se omiten para que solo aparezcan tarjetas de crédito.
-
                     // ── TARJETAS DE CRÉDITO ───────────────
                     if (creditCards.isNotEmpty()) {
+                        item { Spacer(modifier = Modifier.height(8.dp)) }
                         item { HistorialListHeader("tarjetas de crédito") }
                         items(creditCards) { card ->
                             TarjetaItemHistorial(
@@ -157,7 +153,7 @@ fun TarjetasListView(
                                 banco    = card.banco,
                                 numero   = "**** ${card.cardNumberLast4 ?: "XXXX"}",
                                 tipo     = "Crédito",
-                                balance  = card.balance,
+                                balance  = card.periods?.firstOrNull()?.saldoFinal ?: 0.0,
                                 currency = card.currency,
                                 periodos = card.periods?.map { it.periodo ?: "Sin nombre" } ?: emptyList(),
                                 onEliminar = { 
@@ -354,6 +350,23 @@ fun TarjetaItemHistorial(
                     )
                     Text(
                         text = titular,
+                        fontFamily = FrostyFreshFontFamily,
+                        fontSize   = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color      = Color.White
+                    )
+                }
+
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = "saldo",
+                        fontFamily = FrostyFreshFontFamily,
+                        fontSize = 11.sp,
+                        color = Color.White.copy(alpha = 0.7f),
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = "$${"%.2f".format(balance)} $currency",
                         fontFamily = FrostyFreshFontFamily,
                         fontSize   = 16.sp,
                         fontWeight = FontWeight.SemiBold,
