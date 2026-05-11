@@ -10,9 +10,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
@@ -53,8 +52,7 @@ fun TarjetasListView(
     var showUploadDialog by remember { mutableStateOf(false) }
 
     if (showUploadDialog) {
-        // Obtenemos una instancia para limpiar el estado
-        val manualViewModel: com.example.finly.viewModels.ManualEntryViewModel = viewModel()
+        val manualViewModel: ManualEntryViewModel = viewModel()
         LaunchedEffect(Unit) {
             manualViewModel.resetUploadState()
         }
@@ -112,7 +110,7 @@ fun TarjetasListView(
             if (isLoading) {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center), color = DarkPrimary)
             } else if (error != null) {
-                Text(text = error, color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Center).padding(20.dp))
+                Text(text = error, color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Center).padding(20.dp), textAlign = TextAlign.Center)
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -131,7 +129,7 @@ fun TarjetasListView(
                     }
 
                     item {
-                        // Acción 2: Agregar Tarjeta (Estilo Login, integrado en la lista)
+                        // Acción 2: Agregar Tarjeta
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -154,6 +152,27 @@ fun TarjetasListView(
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
+                                )
+                            }
+                        }
+                    }
+
+                    // ── MENSAJE DE ESTADO VACÍO ──
+                    if (bankAccounts.isEmpty() && creditCards.isEmpty()) {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 40.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "No se encontraron registros de tarjetas o cuentas bancarias vinculadas a su perfil.",
+                                    fontFamily = FrostyFreshFontFamily,
+                                    fontSize = 14.sp,
+                                    color = DarkOnSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(horizontal = 32.dp)
                                 )
                             }
                         }
