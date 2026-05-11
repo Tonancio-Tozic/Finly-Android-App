@@ -4,7 +4,6 @@ import com.example.finly.data.*
 import okhttp3.MultipartBody
 import retrofit2.http.Body
 import retrofit2.http.GET
-import retrofit2.http.Headers
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
@@ -36,12 +35,6 @@ interface N8nApiService {
 
     @GET("webhook/bancos")
     suspend fun getBancos(@Query("uuid") uuid: String): List<StmtBankFlatItem>
-
-    @GET("webhook/credit-card-statements")
-    suspend fun getCreditCardStatements(@Query("uuid") uuid: String): List<StmtCreditCard>
-
-    @GET("webhook/cash-transactions")
-    suspend fun getCashTransactions(@Query("uuid") uuid: String): List<CashTransaction>
 
     @POST("webhook/movimientos")
     suspend fun saveCashTransaction(@Query("uuid") uuid: String, @Body transaction: CashTransaction): SaveResponse
