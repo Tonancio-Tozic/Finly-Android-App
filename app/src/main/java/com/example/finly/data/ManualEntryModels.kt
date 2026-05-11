@@ -4,11 +4,17 @@ import com.google.gson.annotations.SerializedName
 
 data class Suscripcion(
     val id: String? = null,
-    val nombre: String,
-    val monto: Double,
-    val frecuencia: String,
-    @SerializedName("fecha_cobro") val fechaCobro: String,
-    val descripcion: String? = null
+    @SerializedName("subscription_uuid") val subscriptionUuid: String? = null,
+    val name: String,
+    val amount: Double,
+    val currency: String = "MXN",
+    val category: String = "suscripciones",
+    val frequency: String, // monthly | yearly | weekly | quarterly
+    @SerializedName("next_billing_date") val nextBillingDate: String,
+    @SerializedName("last_billed_date") val lastBilledDate: String? = null,
+    @SerializedName("payment_method") val paymentMethod: String = "card", // card | bank | cash
+    @SerializedName("is_active") val isActive: Boolean = true,
+    val notes: String? = null
 )
 
 data class Recordatorio(

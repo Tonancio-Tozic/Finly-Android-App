@@ -42,16 +42,16 @@ interface N8nApiService {
     @POST("webhook/movimientos")
     suspend fun saveCashTransaction(@Query("uuid") uuid: String, @Body transaction: CashTransaction): SaveResponse
 
-    @GET("webhook/subscriptions")
+    @GET("webhook/subscripciones")
     suspend fun getSubscriptions(@Query("uuid") uuid: String): List<Suscripcion>
 
-    @POST("webhook/subscriptions")
+    @POST("webhook/subscripciones")
     suspend fun saveSubscription(@Query("uuid") uuid: String, @Body subscription: Suscripcion): SaveResponse
 
-    @GET("webhook/reminders")
+    @GET("webhook/recordatorios")
     suspend fun getReminders(@Query("uuid") uuid: String): List<Recordatorio>
 
-    @POST("webhook/reminders")
+    @POST("webhook/recordatorios")
     suspend fun saveReminder(@Query("uuid") uuid: String, @Body reminder: Recordatorio): SaveResponse
 
     @POST("webhook/bank-accounts")

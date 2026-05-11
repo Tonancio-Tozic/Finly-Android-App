@@ -130,12 +130,27 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
-    fun saveSubscription(nombre: String, monto: Double, frecuencia: String, fecha: String, desc: String, onComplete: () -> Unit) {
+    fun saveSubscription(
+        nombre: String,
+        monto: Double,
+        frecuencia: String,
+        fecha: String,
+        metodoPago: String,
+        notas: String,
+        onComplete: () -> Unit
+    ) {
         val uuid = sessionManager.getUserId() ?: return
         viewModelScope.launch {
             isLoading = true
             try {
-                val sub = Suscripcion(nombre = nombre, monto = monto, frecuencia = frecuencia, fechaCobro = fecha, descripcion = desc)
+                val sub = Suscripcion(
+                    name = nombre,
+                    amount = monto,
+                    frequency = frecuencia,
+                    nextBillingDate = fecha,
+                    paymentMethod = metodoPago,
+                    notes = notas
+                )
                 apiService.saveSubscription(uuid, sub)
                 successMessage = "Suscripción guardada"
                 loadAll()
