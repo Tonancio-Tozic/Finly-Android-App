@@ -8,14 +8,13 @@ data class Suscripcion(
     @SerializedName("name") val nombre: String,
     @SerializedName("amount") val monto: Double,
     @SerializedName("currency") val currency: String = "MXN",
-    @SerializedName("category") val categoria: String,
-    @SerializedName("frequency") val frecuencia: String, // monthly, yearly, etc.
+    @SerializedName("category") val categoria: String = "suscripciones",
+    @SerializedName("frequency") val frecuencia: String, // monthly | yearly | weekly | quarterly
     @SerializedName("next_billing_date") val fechaCobro: String,
     @SerializedName("description") val descripcion: String? = null,
-    @SerializedName("payment_method_type") val paymentMethodType: String, // 'credit', 'debit', 'cash'
-    @SerializedName("card_id") val cardId: String? = null,
-    @SerializedName("account_id") val accountId: String? = null,
-    @SerializedName("is_active") val isActive: Boolean = true
+    @SerializedName("payment_method") val metodoPago: String = "card", // card | bank | cash
+    @SerializedName("is_active") val isActive: Boolean = true,
+    @SerializedName("notes") val notas: String? = null
 )
 
 data class Recordatorio(
@@ -23,14 +22,16 @@ data class Recordatorio(
     @SerializedName("reminder_uuid") val reminderUuid: String? = null,
     @SerializedName("title") val titulo: String,
     @SerializedName("description") val descripcion: String? = null,
-    @SerializedName("amount") val monto: Double? = null,
+    @SerializedName("amount") val monto: String? = null, // String para evitar crash con n8n
     @SerializedName("category") val categoria: String? = null,
     @SerializedName("frequency") val frecuencia: String? = null,
-    @SerializedName("reminder_date") val fecha: String,
-    @SerializedName("type") val tipo: String = "recordatorio",
+    @SerializedName("reminder_date") val reminderDate: String? = null,
+    @SerializedName("next_reminder_date") val nextReminderDate: String? = null,
     @SerializedName("is_paid") val completado: Boolean = false,
     @SerializedName("is_active") val isActive: Boolean = true,
-    @SerializedName("currency") val currency: String? = "MXN"
+    @SerializedName("currency") val currency: String? = "MXN",
+    @SerializedName("type") val tipo: String? = "recordatorio",
+    @SerializedName("reminder_date_old") val fecha: String? = null // Para compatibilidad
 )
 
 data class SaveResponse(

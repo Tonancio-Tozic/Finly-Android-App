@@ -157,9 +157,7 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
 
     fun saveSubscription(
         nombre: String, monto: Double, frecuencia: String, fecha: String,
-        desc: String, categoria: String, paymentMethodType: String,
-        cardId: String? = null, accountId: String? = null, isActive: Boolean = true,
-        onComplete: () -> Unit
+        metodoPago: String, notas: String, onComplete: () -> Unit
     ) {
         val uuid = sessionManager.getUserId() ?: return
         viewModelScope.launch {
@@ -167,9 +165,7 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
             try {
                 val sub = Suscripcion(
                     nombre = nombre, monto = monto, frecuencia = frecuencia,
-                    fechaCobro = fecha, descripcion = desc, categoria = categoria,
-                    paymentMethodType = paymentMethodType, cardId = cardId,
-                    accountId = accountId, isActive = isActive
+                    fechaCobro = fecha, metodoPago = metodoPago, notas = notas
                 )
                 apiService.saveSubscription(uuid, sub)
                 successMessage = "Suscripción guardada"
@@ -185,16 +181,17 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     fun saveReminder(
-        titulo: String, descripcion: String, monto: Double?, categoria: String,
-        frecuencia: String, fecha: String, tipo: String, onComplete: () -> Unit
+        titulo: String, descripcion: String, monto: Double, categoria: String,
+        frecuencia: String, reminderDate: String, nextReminderDate: String, onComplete: () -> Unit
     ) {
         val uuid = sessionManager.getUserId() ?: return
         viewModelScope.launch {
             isLoading = true
             try {
                 val rem = Recordatorio(
-                    titulo = titulo, descripcion = descripcion, monto = monto,
-                    categoria = categoria, frecuencia = frecuencia, fecha = fecha, tipo = tipo
+                    titulo = titulo, descripcion = descripcion, monto = monto.toString(),
+                    categoria = categoria, frecuencia = frecuencia, 
+                    reminderDate = reminderDate, nextReminderDate = nextReminderDate
                 )
                 apiService.saveReminder(uuid, rem)
                 successMessage = "Recordatorio guardado"
@@ -250,10 +247,15 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
                         val requestFile = RequestBody.create(MediaType.parse(mimeType), bytes)
                         val part = MultipartBody.Part.createFormData("file", fileName, requestFile)
                         
-                        if (isCreditCard) {
+                        val response = if (isCreditCard) {
                             apiService.uploadCreditCardStatement(uuid, part)
                         } else {
                             apiService.uploadStatement(uuid, part)
+                        }
+
+                        if (response.status.lowercase() == "error") {
+                            errorMessage = response.description ?: "Error desconocido al procesar el archivo"
+                            return@launch
                         }
                     }
                 }

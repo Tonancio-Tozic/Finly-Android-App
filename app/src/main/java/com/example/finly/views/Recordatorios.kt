@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -41,7 +40,7 @@ import java.util.TimeZone
 @Composable
 fun RecordatoriosView(
     navController: NavController,
-    viewModel: ManualEntryViewModel = viewModel()
+    viewModel: ManualEntryViewModel = viewModel(),
 ) {
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     var titulo by rememberSaveable { mutableStateOf("") }
@@ -79,12 +78,14 @@ fun RecordatoriosView(
         DatePickerDialog(
             onDismissRequest = { showReminderDatePicker = false },
             confirmButton = {
-                TextButton(onClick = {
-                    reminderDatePickerState.selectedDateMillis?.let { millis ->
-                        reminderDate = formatter.format(Date(millis))
+                TextButton(
+                    onClick = {
+                        reminderDatePickerState.selectedDateMillis?.let { millis ->
+                            reminderDate = formatter.format(Date(millis))
+                        }
+                        showReminderDatePicker = false
                     }
-                    showReminderDatePicker = false
-                }) { Text("ok") }
+                ) { Text("ok") }
             },
             dismissButton = {
                 TextButton(onClick = { showReminderDatePicker = false }) { Text("cancelar") }
@@ -96,12 +97,14 @@ fun RecordatoriosView(
         DatePickerDialog(
             onDismissRequest = { showNextReminderDatePicker = false },
             confirmButton = {
-                TextButton(onClick = {
-                    nextReminderDatePickerState.selectedDateMillis?.let { millis ->
-                        nextReminderDate = formatter.format(Date(millis))
+                TextButton(
+                    onClick = {
+                        nextReminderDatePickerState.selectedDateMillis?.let { millis ->
+                            nextReminderDate = formatter.format(Date(millis))
+                        }
+                        showNextReminderDatePicker = false
                     }
-                    showNextReminderDatePicker = false
-                }) { Text("ok") }
+                ) { Text("ok") }
             },
             dismissButton = {
                 TextButton(onClick = { showNextReminderDatePicker = false }) { Text("cancelar") }
