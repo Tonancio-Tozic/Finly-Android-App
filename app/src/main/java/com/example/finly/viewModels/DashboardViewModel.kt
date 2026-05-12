@@ -58,11 +58,26 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 }
                 
                 // Aprovechamos para cargar la lista de tarjetas/bancos unificada si estamos en esa vista
-                tarjetasRaw = apiService.getTarjetas(uid)
+                try {
+                    tarjetasRaw = apiService.getTarjetas(uid)
+                } catch (e: Exception) {
+                    // Si el servidor devuelve vacío (End of input), simplemente dejamos la lista vacía
+                    if (e.message?.contains("End of input") == true) {
+                        tarjetasRaw = emptyList()
+                    } else {
+                        throw e
+                    }
+                }
                 
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                errorMessage = "Error al sincronizar datos: ${e.message}"
+                
+                // Error crítico: El servidor devolvió vacío para el objeto DashboardData
+                if (e.message?.contains("End of input") == true) {
+                    errorMessage = "No hay datos registrados. Comienza subiendo un estado de cuenta."
+                } else {
+                    errorMessage = "Error al sincronizar datos: ${e.message}"
+                }
             } finally {
                 isLoading = false
             }

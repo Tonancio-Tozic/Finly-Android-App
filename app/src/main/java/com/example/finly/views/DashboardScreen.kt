@@ -76,8 +76,7 @@ private fun categoryColor(index: Int): Color = when (index % 6) {
 @Composable
 fun UserAvatarMenu(
     userName: String,
-    navController: NavController,
-    onUploadEstados: () -> Unit
+    navController: NavController
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     val initial = userName.firstOrNull()?.uppercaseChar() ?: 'U'
@@ -143,35 +142,6 @@ fun UserAvatarMenu(
 
             HorizontalDivider(color = DarkOutline.copy(alpha = 0.15f))
 
-            // Subir estados de cuenta
-            DropdownMenuItem(
-                text = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector        = Icons.Filled.CloudUpload,
-                            contentDescription = null,
-                            tint               = Color(0xFF85B7EB),
-                            modifier           = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text  = "Subir estados",
-                            style = TextStyle(
-                                fontFamily = FrostyFreshFontFamily,
-                                fontSize   = 13.sp,
-                                color      = DarkOnBackground
-                            )
-                        )
-                    }
-                },
-                onClick = {
-                    menuExpanded = false
-                    onUploadEstados()
-                }
-            )
-
-            HorizontalDivider(color = DarkOutline.copy(alpha = 0.1f))
-
             // Cerrar sesión
             DropdownMenuItem(
                 text = {
@@ -219,18 +189,6 @@ fun DashboardView(
     val isLoading = dashboardViewModel.isLoading
     val error     = dashboardViewModel.errorMessage
     var selectedTab       by remember { mutableIntStateOf(0) }
-    var showUploadDialog  by remember { mutableStateOf(false) }
-
-    if (showUploadDialog) {
-        val manualViewModel: com.example.finly.viewModels.ManualEntryViewModel = viewModel()
-        LaunchedEffect(Unit) {
-            manualViewModel.resetUploadState()
-        }
-        UploadEstadosDialog(
-            viewModel = manualViewModel,
-            onDismiss = { showUploadDialog = false }
-        )
-    }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -337,8 +295,7 @@ fun DashboardView(
                             // Avatar con menú
                             UserAvatarMenu(
                                 userName       = data.user.name ?: "Usuario",
-                                navController  = navController,
-                                onUploadEstados = { showUploadDialog = true }
+                                navController  = navController
                             )
                         }
 
@@ -561,86 +518,113 @@ fun SaldoCard(
     }
 }
 
-// ── CreditCardItem ────────────────────────────────────────
 @Composable
 fun CreditCardItem(card: CreditCard) {
-    val usedRatio = if (card.limit > 0) (card.balance / card.limit).toFloat().coerceIn(0f, 1f) else 0f
-    val usedColor = when {
+    val usedBalance = (card.limit - card.available).coerceAtLeast(0.0)
+    val usedRatio   = if (card.limit > 0) (usedBalance / card.limit).toFloat().coerceIn(0f, 1f) else 0f
+    val usedColor   = when {
         usedRatio > 0.8f -> Color(0xFFFF4757)
         usedRatio > 0.5f -> Color(0xFFFFB347)
         else             -> Color(0xFF4CAF50)
     }
 
+    val cardGradient = Brush.linearGradient(
+        colors = listOf(Color(0xFF163E71), Color(0xFF041021)), // Sapphire Midnight
+        start  = Offset(0f, 0f),
+        end    = Offset(1000f, 1000f)
+    )
+
     Box(
         modifier = Modifier
-            .width(240.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(DarkSurfaceVariant.copy(alpha = 0.5f))
-            .padding(18.dp)
+            .width(260.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(cardGradient)
+            .border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(24.dp))
+            .padding(20.dp)
     ) {
-        Column {
-            Text(
-                text = "tarjeta de crédito",
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = DarkPrimary.copy(alpha = 0.8f),
-                    letterSpacing = 0.2.sp
+        // Brillo sutil
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.08f), Color.Transparent),
+                        start  = Offset(0f, 0f),
+                        end    = Offset(500f, 500f)
+                    )
                 )
-            )
+        )
 
-            Spacer(modifier = Modifier.height(2.dp))
-
+        Column {
             Row(
                 modifier              = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment     = Alignment.CenterVertically
             ) {
-                Text(
-                    text  = card.name,
-                    style = TextStyle(
-                        fontFamily = FrostyFreshFontFamily,
-                        fontSize   = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color      = DarkOnBackground
-                    ),
-                    maxLines  = 1,
-                    overflow  = TextOverflow.Ellipsis,
-                    modifier  = Modifier.weight(1f)
-                )
-                Icon(
-                    imageVector        = Icons.Filled.CreditCard,
-                    contentDescription = null,
-                    tint               = DarkPrimary,
-                    modifier           = Modifier.size(20.dp)
-                )
+                Column {
+                    Text(
+                        text = "tarjeta de crédito",
+                        style = TextStyle(
+                            fontFamily = FrostyFreshFontFamily,
+                            fontSize   = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color      = Color.White.copy(alpha = 0.7f),
+                            letterSpacing = 0.5.sp
+                        )
+                    )
+                    Text(
+                        text  = card.name.lowercase().replaceFirstChar { it.uppercase() },
+                        style = TextStyle(
+                            fontFamily = FrostyFreshFontFamily,
+                            fontSize   = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            color      = Color.White
+                        ),
+                        maxLines  = 1,
+                        overflow  = TextOverflow.Ellipsis
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color.White.copy(alpha = 0.15f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.CreditCard,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             Text(
                 text  = "saldo disponible",
-                style = TextStyle(fontSize = 14.sp, color = DarkOnSurfaceVariant)
+                style = TextStyle(fontFamily = FrostyFreshFontFamily, fontSize = 13.sp, color = Color.White.copy(alpha = 0.8f))
             )
             Text(
                 text  = "$${"%.2f".format(card.available)}",
                 style = TextStyle(
                     fontFamily = FrostyFreshFontFamily,
-                    fontSize   = 24.sp,
+                    fontSize   = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    color      = DarkOnBackground
+                    color      = Color.White
                 )
             )
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // Barra de uso
+            // Barra de uso premium
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(RoundedCornerShape(3.dp))
-                    .background(DarkPrimaryContainer)
+                    .background(Color.White.copy(alpha = 0.15f))
             ) {
                 Box(
                     modifier = Modifier
@@ -651,28 +635,20 @@ fun CreditCardItem(card: CreditCard) {
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             Row(
                 modifier              = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    text  = "límite: $${"%.0f".format(card.limit)}",
-                    style = TextStyle(fontSize = 13.sp, color = DarkOnSurfaceVariant)
-                )
-                Text(
-                    text  = "usado: $${"%.0f".format(card.balance)}",
-                    style = TextStyle(fontSize = 13.sp, color = DarkOnSurfaceVariant)
-                )
-            }
-
-            card.dueDate?.let {
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text  = "vence: $it",
-                    style = TextStyle(fontSize = 13.sp, color = Color(0xFFFFB347))
-                )
+                Column {
+                    Text("Límite", fontSize = 9.sp, color = Color.White.copy(alpha = 0.6f))
+                    Text("$${"%.0f".format(card.limit)}", color = Color.White, fontFamily = FrostyFreshFontFamily, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("Usado", fontSize = 9.sp, color = Color.White.copy(alpha = 0.6f))
+                    Text("$${"%.0f".format(usedBalance)}", color = Color.White, fontFamily = FrostyFreshFontFamily, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
             }
         }
     }

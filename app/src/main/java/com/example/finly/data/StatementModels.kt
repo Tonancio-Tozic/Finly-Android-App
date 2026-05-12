@@ -25,6 +25,10 @@ data class StmtBankFlatItem(
     @SerializedName("saldo_final") val saldoFinal: String? = null,
     @SerializedName("total_cargos") val totalCargos: String? = null,
     @SerializedName("total_abonos") val totalAbonos: String? = null,
+    @SerializedName("credit_limit") val creditLimit: Any? = null,
+    @SerializedName("available_credit") val availableCredit: Any? = null,
+    val limit: Any? = null,
+    val available: Any? = null,
     @SerializedName("created_at") val createdAt: String? = null
 )
 
@@ -55,6 +59,8 @@ data class StmtCreditCard(
     val titular: String?,
     @SerializedName("card_number_last4") val cardNumberLast4: String?,
     val currency: String,
+    val limit: Double = 0.0,
+    val available: Double = 0.0,
     val periods: List<StmtCreditPeriod>? = emptyList()
 )
 

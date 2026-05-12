@@ -69,6 +69,17 @@ class TarjetasViewModel(application: Application) : AndroidViewModel(application
                 
                 // 3. Procesamos tarjetas de crédito (tienen card_uuid)
                 val cards = rawItems.filter { it.cardUuid != null }.map { item ->
+                    val periodsForThisCard = rawItems.filter { it.cardId == item.id }
+                    
+                    // Buscamos los valores en la fila de la tarjeta o en cualquiera de sus periodos
+                    val limitVal = parseMoney(item.limit ?: item.creditLimit) 
+                        ?: periodsForThisCard.firstNotNullOfOrNull { parseMoney(it.limit ?: it.creditLimit) } 
+                        ?: 0.0
+                        
+                    val availVal = parseMoney(item.available ?: item.availableCredit) 
+                        ?: periodsForThisCard.firstNotNullOfOrNull { parseMoney(it.available ?: it.availableCredit) } 
+                        ?: 0.0
+
                     StmtCreditCard(
                         id = item.id,
                         userId = item.userId ?: "",
@@ -77,14 +88,18 @@ class TarjetasViewModel(application: Application) : AndroidViewModel(application
                         titular = item.titular,
                         cardNumberLast4 = item.cardNumberLast4,
                         currency = item.currency ?: "MXN",
-                        periods = rawItems.filter { it.cardId == item.id }.map { p ->
-                            StmtCreditPeriod(
-                                id = p.id,
-                                periodo = p.periodo,
-                                fechaCorte = p.fechaCorte,
-                                saldoFinal = p.saldoFinal?.toDoubleOrNull() ?: 0.0
-                            )
-                        }
+                        limit = limitVal,
+                        available = availVal,
+                        periods = periodsForThisCard
+                            .sortedByDescending { it.fechaCorte ?: "" }
+                            .map { p ->
+                                StmtCreditPeriod(
+                                    id = p.id,
+                                    periodo = p.periodo,
+                                    fechaCorte = p.fechaCorte,
+                                    saldoFinal = parseMoney(p.saldoFinal) ?: 0.0
+                                )
+                            }
                     )
                 }
 
@@ -93,10 +108,30 @@ class TarjetasViewModel(application: Application) : AndroidViewModel(application
                 
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                errorMessage = "Error al cargar tarjetas: ${e.message}"
+                
+                // Manejamos el error de respuesta vacía como "sin tarjetas"
+                if (e.message?.contains("End of input") == true) {
+                    bankAccounts = emptyList()
+                    creditCards = emptyList()
+                } else {
+                    errorMessage = "Error al cargar tarjetas: ${e.message}"
+                }
             } finally {
                 isLoading = false
             }
+        }
+    }
+
+    private fun parseMoney(value: Any?): Double? {
+        if (value == null) return null
+        return try {
+            when (value) {
+                is Number -> value.toDouble()
+                is String -> value.replace("[$, ]".toRegex(), "").toDoubleOrNull()
+                else -> null
+            }
+        } catch (e: Exception) {
+            null
         }
     }
 }

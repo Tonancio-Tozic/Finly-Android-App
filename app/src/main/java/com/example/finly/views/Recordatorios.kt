@@ -1,7 +1,6 @@
 package com.example.finly.views
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -38,8 +37,11 @@ fun RecordatoriosView(
 ) {
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     var titulo by rememberSaveable { mutableStateOf("") }
+    var descripcion by rememberSaveable { mutableStateOf("") }
+    var monto by rememberSaveable { mutableStateOf("") }
+    var categoria by rememberSaveable { mutableStateOf("") }
+    var frecuencia by rememberSaveable { mutableStateOf("") }
     var fecha by rememberSaveable { mutableStateOf("") }
-    var tipo by rememberSaveable { mutableStateOf("") }
 
     val errorMessage = viewModel.errorMessage
     val isLoading = viewModel.isLoading
@@ -56,7 +58,6 @@ fun RecordatoriosView(
             confirmButton = {
                 TextButton(onClick = {
                     datePickerState.selectedDateMillis?.let { millis ->
-                        // Corrección: Usar Calendar en UTC para evitar el desfase de un día
                         val calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
                         calendar.timeInMillis = millis
                         fecha = formatter.format(calendar.time)
@@ -82,7 +83,7 @@ fun RecordatoriosView(
                             color      = DarkOnBackground
                         )
                         Text(
-                            text       = "Establece tus próximas alertas",
+                            text       = "Configura tus alertas personalizadas",
                             fontFamily = FrostyFreshFontFamily,
                             fontSize   = 14.sp,
                             color      = DarkOnSurfaceVariant.copy(alpha = 0.8f)
@@ -135,7 +136,35 @@ fun RecordatoriosView(
                     AppOutlinedTextField(
                         value = titulo,
                         onValueChange = { titulo = it },
-                        label = "título (ej. pago de renta)",
+                        label = "título",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    AppOutlinedTextField(
+                        value = descripcion,
+                        onValueChange = { descripcion = it },
+                        label = "descripción",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    AppOutlinedTextField(
+                        value = monto,
+                        onValueChange = { monto = it },
+                        label = "monto (opcional)",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    AppOutlinedTextField(
+                        value = categoria,
+                        onValueChange = { categoria = it },
+                        label = "categoría",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    AppOutlinedTextField(
+                        value = frecuencia,
+                        onValueChange = { frecuencia = it },
+                        label = "frecuencia (ej. mensual)",
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -153,13 +182,6 @@ fun RecordatoriosView(
                         )
                         Box(modifier = Modifier.matchParentSize().clickable { showDatePicker = true })
                     }
-
-                    AppOutlinedTextField(
-                        value = tipo,
-                        onValueChange = { tipo = it },
-                        label = "tipo de recordatorio (ej. pago)",
-                        modifier = Modifier.fillMaxWidth()
-                    )
                 }
 
                 errorMessage?.let {
@@ -172,14 +194,18 @@ fun RecordatoriosView(
                 Button(
                     onClick = {
                         focusManager.clearFocus()
-                        if (titulo.isBlank() || fecha.isBlank() || tipo.isBlank()) {
-                            viewModel.errorMessage = "campos obligatorios"
+                        if (titulo.isBlank() || fecha.isBlank() || categoria.isBlank()) {
+                            viewModel.setManualError("título, categoría y fecha son obligatorios")
                             return@Button
                         }
                         viewModel.saveReminder(
                             titulo = titulo,
+                            descripcion = descripcion,
+                            monto = monto.toDoubleOrNull(),
+                            categoria = categoria,
+                            frecuencia = frecuencia,
                             fecha = fecha,
-                            tipo = tipo,
+                            tipo = "recordatorio",
                             onComplete = { navController.popBackStack() }
                         )
                     },

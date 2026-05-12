@@ -116,6 +116,8 @@ fun BancosListView(
                                 numero   = account.accountNumber ?: "**** ****",
                                 tipo     = "Débito",
                                 balance  = account.periods.firstOrNull()?.saldoFinal?.toDoubleOrNull() ?: 0.0,
+                                limit    = 0.0,
+                                available = account.periods.firstOrNull()?.saldoFinal?.toDoubleOrNull() ?: 0.0,
                                 currency = account.currency,
                                 periodos = account.periods.map { it.periodo ?: "Sin nombre" },
                                 onEliminar = { 

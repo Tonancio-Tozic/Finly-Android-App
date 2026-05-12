@@ -74,12 +74,15 @@ class StatementsViewModel(application: Application) : AndroidViewModel(applicati
                 
                 bankAccounts = accounts
                 
-                // Comentado temporalmente porque causa 404 si no existe en n8n
-                // creditCards = apiService.getCreditCardStatements(uid)
-                
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                errorMessage = "Error al sincronizar datos: ${e.message}"
+                
+                // Si la respuesta es vacía (End of input), no es error, solo no hay datos
+                if (e.message?.contains("End of input") == true) {
+                    bankAccounts = emptyList()
+                } else {
+                    errorMessage = "Error al sincronizar datos: ${e.message}"
+                }
             } finally {
                 isLoading = false
             }
