@@ -24,7 +24,6 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
     var errorMessage by mutableStateOf<String?>(null)
     var successMessage by mutableStateOf<String?>(null)
 
-    // Permitimos que la UI modifique el errorMessage para validaciones rápidas
     fun setManualError(msg: String?) {
         errorMessage = msg
     }
@@ -33,6 +32,10 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
     var ingresos by mutableStateOf<List<DetailedTransaction>>(emptyList())
     var suscripciones by mutableStateOf<List<Suscripcion>>(emptyList())
     var recordatorios by mutableStateOf<List<Recordatorio>>(emptyList())
+
+    // Listas para métodos de pago
+    var misCuentas by mutableStateOf<List<StmtBankAccount>>(emptyList())
+    var misTarjetas by mutableStateOf<List<StmtCreditCard>>(emptyList())
 
     private val sessionManager = SessionManager(application)
 
@@ -57,13 +60,9 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
             errorMessage = null
             try {
                 val transactionsResponse = apiService.getTransactions(uuid)
-                
-                // Ahora tomamos todo de una sola lista unificada como acordamos
-                // Pero por seguridad sumamos manual_transactions por si n8n aun no los junta
                 val all = (transactionsResponse.transactions ?: emptyList()) + 
                           (transactionsResponse.manualTransactions ?: emptyList())
                 
-                // Filtramos solo transacciones válidas
                 val validTransactions = all.filter { 
                     val hasAmount = it.amount != null && it.amount != 0.0
                     val isNotNaN = it.amountFormatted?.contains("NaN") != true
@@ -77,21 +76,56 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
                     it.type == "income" || it.tipoMovimiento == "ingreso" || it.direction == "credit"
                 }
                 
-                // Estos endpoints podrían no estar listos en n8n, los envolvemos para que no rompan la carga
                 try {
                     suscripciones = apiService.getSubscriptions(uuid)
                 } catch (e: Exception) {
                     if (e is kotlinx.coroutines.CancellationException) throw e
+                    if (e.message?.contains("End of input") == true) suscripciones = emptyList()
                 }
                 
                 try {
                     recordatorios = apiService.getReminders(uuid)
                 } catch (e: Exception) {
                     if (e is kotlinx.coroutines.CancellationException) throw e
+                    if (e.message?.contains("End of input") == true) recordatorios = emptyList()
                 }
+
+                // Cargar métodos de pago
+                try {
+                    val rawItems = apiService.getTarjetas(uuid)
+                    misCuentas = rawItems.filter { it.accountUuid != null }.map { item ->
+                        StmtBankAccount(
+                            id = item.id,
+                            banco = item.banco ?: "Banco",
+                            titular = item.titular,
+                            accountNumber = item.accountNumber,
+                            clabe = item.clabe,
+                            currency = item.currency ?: "MXN"
+                        )
+                    }
+                    misTarjetas = rawItems.filter { it.cardUuid != null }.map { item ->
+                        StmtCreditCard(
+                            id = item.id,
+                            userId = item.userId ?: "",
+                            cardUuid = item.cardUuid ?: "",
+                            banco = item.banco ?: "Tarjeta",
+                            titular = item.titular,
+                            cardNumberLast4 = item.cardNumberLast4,
+                            currency = item.currency ?: "MXN"
+                        )
+                    }
+                } catch (e: Exception) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                }
+
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                errorMessage = "Error al cargar: ${e.message}"
+                if (e.message?.contains("End of input") == true) {
+                    gastos = emptyList()
+                    ingresos = emptyList()
+                } else {
+                    errorMessage = "Error al cargar: ${e.message}"
+                }
             } finally {
                 isLoading = false
             }
@@ -103,23 +137,14 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
         viewModelScope.launch {
             isLoading = true
             try {
-                // Mapeamos los campos exactos de tu tabla SQL
                 val tx = CashTransaction(
-                    id = null, 
-                    userId = null, 
-                    transactionUuid = null, 
-                    transactionDate = date,
-                    amount = amount,
-                    description = desc,
-                    categoria = cat,
-                    tipoMovimiento = type, // 'gasto' o 'ingreso'
-                    notas = null,
-                    createdAt = null
+                    id = null, transactionDate = date,
+                    amount = amount, description = desc,
+                    categoria = cat, tipoMovimiento = type
                 )
-                // Usamos el nuevo endpoint centralizado
                 apiService.saveCashTransaction(uuid, tx)
                 successMessage = "Registrado correctamente"
-                loadAll() // Refrescamos las listas
+                loadAll()
                 onComplete()
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
@@ -131,12 +156,9 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     fun saveSubscription(
-        nombre: String,
-        monto: Double,
-        frecuencia: String,
-        fecha: String,
-        metodoPago: String,
-        notas: String,
+        nombre: String, monto: Double, frecuencia: String, fecha: String,
+        desc: String, categoria: String, paymentMethodType: String,
+        cardId: String? = null, accountId: String? = null, isActive: Boolean = true,
         onComplete: () -> Unit
     ) {
         val uuid = sessionManager.getUserId() ?: return
@@ -144,12 +166,10 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
             isLoading = true
             try {
                 val sub = Suscripcion(
-                    name = nombre,
-                    amount = monto,
-                    frequency = frecuencia,
-                    nextBillingDate = fecha,
-                    paymentMethod = metodoPago,
-                    notes = notas
+                    nombre = nombre, monto = monto, frecuencia = frecuencia,
+                    fechaCobro = fecha, descripcion = desc, categoria = categoria,
+                    paymentMethodType = paymentMethodType, cardId = cardId,
+                    accountId = accountId, isActive = isActive
                 )
                 apiService.saveSubscription(uuid, sub)
                 successMessage = "Suscripción guardada"
@@ -165,27 +185,16 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     fun saveReminder(
-        titulo: String,
-        descripcion: String,
-        monto: Double,
-        categoria: String,
-        frecuencia: String,
-        reminderDate: String,
-        nextReminderDate: String,
-        onComplete: () -> Unit
+        titulo: String, descripcion: String, monto: Double?, categoria: String,
+        frecuencia: String, fecha: String, tipo: String, onComplete: () -> Unit
     ) {
         val uuid = sessionManager.getUserId() ?: return
         viewModelScope.launch {
             isLoading = true
             try {
                 val rem = Recordatorio(
-                    titulo = titulo,
-                    descripcion = descripcion,
-                    monto = monto.toString(),
-                    categoria = categoria,
-                    frecuencia = frecuencia,
-                    reminderDate = reminderDate,
-                    nextReminderDate = nextReminderDate
+                    titulo = titulo, descripcion = descripcion, monto = monto,
+                    categoria = categoria, frecuencia = frecuencia, fecha = fecha, tipo = tipo
                 )
                 apiService.saveReminder(uuid, rem)
                 successMessage = "Recordatorio guardado"
@@ -241,15 +250,10 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
                         val requestFile = RequestBody.create(MediaType.parse(mimeType), bytes)
                         val part = MultipartBody.Part.createFormData("file", fileName, requestFile)
                         
-                        val response = if (isCreditCard) {
+                        if (isCreditCard) {
                             apiService.uploadCreditCardStatement(uuid, part)
                         } else {
                             apiService.uploadStatement(uuid, part)
-                        }
-
-                        if (response.status?.lowercase() == "error") {
-                            errorMessage = response.description ?: "Error desconocido al procesar el archivo"
-                            return@launch // Detenemos la subida si hay error en un archivo
                         }
                     }
                 }
@@ -264,7 +268,6 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
-    // Nueva función para limpiar el estado al abrir el diálogo
     fun resetUploadState() {
         successMessage = null
         errorMessage = null
