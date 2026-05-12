@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -36,6 +37,8 @@ fun SuscripcionesListView(
 ) {
     LaunchedEffect(Unit) { viewModel.loadAll() }
     val suscripciones = viewModel.suscripciones
+    val isLoading = viewModel.isLoading
+    val error = viewModel.errorMessage
 
     Scaffold(
         topBar = {
@@ -49,10 +52,10 @@ fun SuscripcionesListView(
                             color      = DarkOnBackground
                         )
                         Text(
-                            text       = "Administra tus pagos recurrentes",
+                            text       = "Pagos recurrentes",
                             fontFamily = FrostyFreshFontFamily,
-                            fontSize   = 14.sp,
-                            color      = DarkOnSurfaceVariant.copy(alpha = 0.8f)
+                            fontSize   = 11.sp,
+                            color      = DarkOnSurfaceVariant.copy(alpha = 0.6f)
                         )
                     }
                 },
@@ -74,33 +77,52 @@ fun SuscripcionesListView(
                 .background(FinlyTheme.gradients.mainBackground)
                 .padding(innerPadding)
         ) {
-            if (suscripciones.isEmpty()) {
-                Column(
-                    modifier = Modifier.align(Alignment.Center),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Icon(
-                        Icons.Filled.Subscriptions, null,
-                        tint = DarkOnSurfaceVariant.copy(alpha = 0.3f),
-                        modifier = Modifier.size(64.dp)
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        "No tienes suscripciones registradas",
-                        color = DarkOnSurfaceVariant.copy(alpha = 0.6f),
-                        fontFamily = FrostyFreshFontFamily
-                    )
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    items(suscripciones) { sub ->
-                        SuscripcionListItem(sub)
+            when {
+                isLoading -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = DarkPrimary)
                     }
-                    item { Spacer(modifier = Modifier.height(80.dp)) }
+                }
+                error != null -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(
+                            text = "No se pudieron cargar las suscripciones en este momento.",
+                            color = DarkOnSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(32.dp),
+                            fontFamily = FrostyFreshFontFamily
+                        )
+                    }
+                }
+                suscripciones.isEmpty() -> {
+                    Column(
+                        modifier = Modifier.align(Alignment.Center),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            Icons.Filled.Subscriptions, null,
+                            tint = DarkOnSurfaceVariant.copy(alpha = 0.3f),
+                            modifier = Modifier.size(64.dp)
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            "No tienes suscripciones activas",
+                            color = DarkOnSurfaceVariant.copy(alpha = 0.6f),
+                            fontFamily = FrostyFreshFontFamily
+                        )
+                    }
+                }
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        items(suscripciones) { sub ->
+                            SuscripcionListItem(sub)
+                        }
+                        item { Spacer(modifier = Modifier.height(80.dp)) }
+                    }
                 }
             }
 
@@ -122,7 +144,7 @@ fun SuscripcionesListView(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Add, null, tint = Color.White, modifier = Modifier.size(20.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = "agregar suscripción",
                         fontFamily = FrostyFreshFontFamily,
@@ -139,7 +161,7 @@ fun SuscripcionesListView(
 @Composable
 fun SuscripcionListItem(sub: com.example.finly.data.Suscripcion) {
     val cardGradient = Brush.linearGradient(
-        colors = listOf(Color(0xFFE91E63), Color(0xFFFF5252)), // Rosa/Rojo vibrante para pagos
+        colors = listOf(Color(0xFF6A11CB), Color(0xFF2575FC)),
         start = androidx.compose.ui.geometry.Offset(0f, 0f),
         end = androidx.compose.ui.geometry.Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
     )
@@ -151,13 +173,12 @@ fun SuscripcionListItem(sub: com.example.finly.data.Suscripcion) {
             .background(cardGradient)
             .border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(24.dp))
     ) {
-        // Capa de brillo diagonal
         Box(
             modifier = Modifier
-                .fillMaxSize()
+                .matchParentSize()
                 .background(
                     Brush.linearGradient(
-                        colors = listOf(Color.White.copy(alpha = 0.12f), Color.Transparent, Color.White.copy(alpha = 0.05f)),
+                        colors = listOf(Color.White.copy(alpha = 0.1f), Color.Transparent, Color.White.copy(alpha = 0.05f)),
                         start = androidx.compose.ui.geometry.Offset(0f, 0f),
                         end = androidx.compose.ui.geometry.Offset(1000f, 1000f)
                     )
@@ -187,27 +208,35 @@ fun SuscripcionListItem(sub: com.example.finly.data.Suscripcion) {
             
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = sub.nombre.lowercase(),
+                    text = sub.name,
                     fontFamily = FrostyFreshFontFamily,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
                 )
                 Text(
-                    text = "${sub.frecuencia.lowercase()} · cobro: ${sub.fechaCobro}",
+                    text = "próximo: ${sub.nextBillingDate}",
                     fontFamily = FrostyFreshFontFamily,
                     fontSize = 13.sp,
                     color = Color.White.copy(alpha = 0.8f)
                 )
             }
             
-            Text(
-                text = "$${sub.monto.toInt()}",
-                fontFamily = FrostyFreshFontFamily,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = "$${sub.amount.toInt()}",
+                    fontFamily = OneSliceFontFamily,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+                Text(
+                    text = sub.frequency.lowercase(),
+                    fontFamily = FrostyFreshFontFamily,
+                    fontSize = 10.sp,
+                    color = Color.White.copy(alpha = 0.7f)
+                )
+            }
         }
     }
 }

@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.finly.data.*
+import com.example.finly.data.DashboardData
 import com.example.finly.network.N8nApiService
 import com.example.finly.utils.SessionManager
 import kotlinx.coroutines.launch
@@ -19,9 +19,6 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     var isLoading by mutableStateOf(false)
     var errorMessage by mutableStateOf<String?>(null)
     var dashboardData by mutableStateOf<DashboardData?>(null)
-    
-    // Listas específicas para la pantalla de tarjetas
-    var tarjetasRaw by mutableStateOf<List<StmtBankFlatItem>>(emptyList())
 
     private val sessionManager = SessionManager(application)
 
@@ -41,6 +38,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun loadDashboardData() {
         val uid = sessionManager.getUserId()
+
         if (uid == null) {
             errorMessage = "No se encontró una sesión activa."
             return
@@ -56,28 +54,9 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 response.user.name?.let {
                     sessionManager.saveUserName(it)
                 }
-                
-                // Aprovechamos para cargar la lista de tarjetas/bancos unificada si estamos en esa vista
-                try {
-                    tarjetasRaw = apiService.getTarjetas(uid)
-                } catch (e: Exception) {
-                    // Si el servidor devuelve vacío (End of input), simplemente dejamos la lista vacía
-                    if (e.message?.contains("End of input") == true) {
-                        tarjetasRaw = emptyList()
-                    } else {
-                        throw e
-                    }
-                }
-                
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                
-                // Error crítico: El servidor devolvió vacío para el objeto DashboardData
-                if (e.message?.contains("End of input") == true) {
-                    errorMessage = "No hay datos registrados. Comienza subiendo un estado de cuenta."
-                } else {
-                    errorMessage = "Error al sincronizar datos: ${e.message}"
-                }
+                errorMessage = "Error al sincronizar datos: ${e.message}"
             } finally {
                 isLoading = false
             }

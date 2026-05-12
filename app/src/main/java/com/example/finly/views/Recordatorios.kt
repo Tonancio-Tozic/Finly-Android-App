@@ -5,9 +5,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material3.*
@@ -17,7 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -27,7 +33,9 @@ import com.example.finly.ui.theme.*
 import com.example.finly.utils.FrostyFreshFontFamily
 import com.example.finly.viewModels.ManualEntryViewModel
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,34 +49,64 @@ fun RecordatoriosView(
     var monto by rememberSaveable { mutableStateOf("") }
     var categoria by rememberSaveable { mutableStateOf("") }
     var frecuencia by rememberSaveable { mutableStateOf("") }
-    var fecha by rememberSaveable { mutableStateOf("") }
+    var reminderDate by rememberSaveable { mutableStateOf("") }
+    var nextReminderDate by rememberSaveable { mutableStateOf("") }
 
     val errorMessage = viewModel.errorMessage
     val isLoading = viewModel.isLoading
 
-    var showDatePicker by remember { mutableStateOf(false) }
-    val datePickerState = rememberDatePickerState()
+    val listaCategorias = listOf(
+        "suscripciones", "transporte", "supermercado", "comida", "salud", "ropa",
+        "compras_online", "servicios", "seguros", "educacion", "retiros",
+        "transferencias", "comisiones", "pagos", "devoluciones", "ingresos",
+        "prestamos", "otros"
+    )
+    val listaFrecuencias = listOf("once", "daily", "weekly", "biweekly", "monthly", "yearly")
+
+    var expandedCat by remember { mutableStateOf(false) }
+    var expandedFreq by remember { mutableStateOf(false) }
+
+    // Date pickers
+    var showReminderDatePicker by remember { mutableStateOf(false) }
+    var showNextReminderDatePicker by remember { mutableStateOf(false) }
+    val reminderDatePickerState = rememberDatePickerState()
+    val nextReminderDatePickerState = rememberDatePickerState()
     val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).apply {
         timeZone = TimeZone.getTimeZone("UTC")
     }
 
-    if (showDatePicker) {
+    if (showReminderDatePicker) {
         DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
+            onDismissRequest = { showReminderDatePicker = false },
             confirmButton = {
                 TextButton(onClick = {
-                    datePickerState.selectedDateMillis?.let { millis ->
-                        val calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
-                        calendar.timeInMillis = millis
-                        fecha = formatter.format(calendar.time)
+                    reminderDatePickerState.selectedDateMillis?.let { millis ->
+                        reminderDate = formatter.format(Date(millis))
                     }
-                    showDatePicker = false
+                    showReminderDatePicker = false
                 }) { Text("ok") }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("cancelar") }
+                TextButton(onClick = { showReminderDatePicker = false }) { Text("cancelar") }
             }
-        ) { DatePicker(state = datePickerState) }
+        ) { DatePicker(state = reminderDatePickerState) }
+    }
+
+    if (showNextReminderDatePicker) {
+        DatePickerDialog(
+            onDismissRequest = { showNextReminderDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    nextReminderDatePickerState.selectedDateMillis?.let { millis ->
+                        nextReminderDate = formatter.format(Date(millis))
+                    }
+                    showNextReminderDatePicker = false
+                }) { Text("ok") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showNextReminderDatePicker = false }) { Text("cancelar") }
+            }
+        ) { DatePicker(state = nextReminderDatePickerState) }
     }
 
     Scaffold(
@@ -77,16 +115,16 @@ fun RecordatoriosView(
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text       = "nuevo recordatorio",
+                            text = "nuevo recordatorio",
                             fontFamily = OneSliceFontFamily,
-                            fontSize   = 22.sp,
-                            color      = DarkOnBackground
+                            fontSize = 22.sp,
+                            color = DarkOnBackground
                         )
                         Text(
-                            text       = "Configura tus alertas personalizadas",
+                            text = "Establece tus próximas alertas",
                             fontFamily = FrostyFreshFontFamily,
-                            fontSize   = 14.sp,
-                            color      = DarkOnSurfaceVariant.copy(alpha = 0.8f)
+                            fontSize = 11.sp,
+                            color = DarkOnSurfaceVariant.copy(alpha = 0.6f)
                         )
                     }
                 },
@@ -150,29 +188,89 @@ fun RecordatoriosView(
                     AppOutlinedTextField(
                         value = monto,
                         onValueChange = { monto = it },
-                        label = "monto (opcional)",
-                        modifier = Modifier.fillMaxWidth()
+                        label = "monto",
+                        modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { focusManager.clearFocus() }
+                        )
                     )
 
-                    AppOutlinedTextField(
-                        value = categoria,
-                        onValueChange = { categoria = it },
-                        label = "categoría",
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    AppOutlinedTextField(
-                        value = frecuencia,
-                        onValueChange = { frecuencia = it },
-                        label = "frecuencia (ej. mensual)",
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Box(modifier = Modifier.fillMaxWidth().clickable { showDatePicker = true }) {
+                    // Categoría Dropdown
+                    Box(modifier = Modifier.fillMaxWidth()) {
                         AppOutlinedTextField(
-                            value = fecha,
+                            value = categoria,
                             onValueChange = { },
-                            label = "fecha de la alerta",
+                            label = "categoría",
+                            modifier = Modifier.fillMaxWidth(),
+                            readOnly = true,
+                            enabled = false,
+                            trailingIcon = {
+                                IconButton(onClick = { expandedCat = true }) {
+                                    Icon(Icons.Default.ArrowDropDown, null, tint = DarkPrimary)
+                                }
+                            }
+                        )
+                        Box(modifier = Modifier.matchParentSize().clickable { expandedCat = true })
+                        DropdownMenu(
+                            expanded = expandedCat,
+                            onDismissRequest = { expandedCat = false },
+                            modifier = Modifier.fillMaxWidth(0.85f).background(DarkSurfaceVariant)
+                        ) {
+                            listaCategorias.forEach { cat ->
+                                DropdownMenuItem(
+                                    text = { Text(cat, color = DarkOnBackground, fontFamily = FrostyFreshFontFamily) },
+                                    onClick = {
+                                        categoria = cat
+                                        expandedCat = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    // Frecuencia Dropdown
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        AppOutlinedTextField(
+                            value = frecuencia,
+                            onValueChange = { },
+                            label = "frecuencia",
+                            modifier = Modifier.fillMaxWidth(),
+                            readOnly = true,
+                            enabled = false,
+                            trailingIcon = {
+                                IconButton(onClick = { expandedFreq = true }) {
+                                    Icon(Icons.Default.ArrowDropDown, null, tint = DarkPrimary)
+                                }
+                            }
+                        )
+                        Box(modifier = Modifier.matchParentSize().clickable { expandedFreq = true })
+                        DropdownMenu(
+                            expanded = expandedFreq,
+                            onDismissRequest = { expandedFreq = false },
+                            modifier = Modifier.fillMaxWidth(0.85f).background(DarkSurfaceVariant)
+                        ) {
+                            listaFrecuencias.forEach { freq ->
+                                DropdownMenuItem(
+                                    text = { Text(freq, color = DarkOnBackground, fontFamily = FrostyFreshFontFamily) },
+                                    onClick = {
+                                        frecuencia = freq
+                                        expandedFreq = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    // Reminder Date (Fecha inicial)
+                    Box(modifier = Modifier.fillMaxWidth().clickable { showReminderDatePicker = true }) {
+                        AppOutlinedTextField(
+                            value = reminderDate,
+                            onValueChange = { },
+                            label = "fecha de inicio",
                             modifier = Modifier.fillMaxWidth(),
                             readOnly = true,
                             enabled = false,
@@ -180,7 +278,23 @@ fun RecordatoriosView(
                                 Icon(Icons.Default.CalendarMonth, null, tint = DarkPrimary)
                             }
                         )
-                        Box(modifier = Modifier.matchParentSize().clickable { showDatePicker = true })
+                        Box(modifier = Modifier.matchParentSize().clickable { showReminderDatePicker = true })
+                    }
+
+                    // Next Reminder Date (Próximo recordatorio)
+                    Box(modifier = Modifier.fillMaxWidth().clickable { showNextReminderDatePicker = true }) {
+                        AppOutlinedTextField(
+                            value = nextReminderDate,
+                            onValueChange = { },
+                            label = "próxima alerta",
+                            modifier = Modifier.fillMaxWidth(),
+                            readOnly = true,
+                            enabled = false,
+                            trailingIcon = {
+                                Icon(Icons.Default.CalendarMonth, null, tint = DarkPrimary)
+                            }
+                        )
+                        Box(modifier = Modifier.matchParentSize().clickable { showNextReminderDatePicker = true })
                     }
                 }
 
@@ -194,18 +308,20 @@ fun RecordatoriosView(
                 Button(
                     onClick = {
                         focusManager.clearFocus()
-                        if (titulo.isBlank() || fecha.isBlank() || categoria.isBlank()) {
-                            viewModel.setManualError("título, categoría y fecha son obligatorios")
+                        val mStr = monto.replace("$", "").trim()
+                        val m = mStr.toDoubleOrNull() ?: 0.0
+                        if (titulo.isBlank() || frecuencia.isBlank() || reminderDate.isBlank()) {
+                            viewModel.setManualError("Título, frecuencia y fecha son obligatorios")
                             return@Button
                         }
                         viewModel.saveReminder(
                             titulo = titulo,
                             descripcion = descripcion,
-                            monto = monto.toDoubleOrNull(),
+                            monto = m,
                             categoria = categoria,
                             frecuencia = frecuencia,
-                            fecha = fecha,
-                            tipo = "recordatorio",
+                            reminderDate = reminderDate,
+                            nextReminderDate = nextReminderDate,
                             onComplete = { navController.popBackStack() }
                         )
                     },

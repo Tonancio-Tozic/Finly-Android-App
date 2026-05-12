@@ -5,9 +5,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.LocalAtm
 import androidx.compose.material3.*
@@ -18,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -50,13 +55,21 @@ fun GastosView(
         timeZone = TimeZone.getTimeZone("UTC")
     }
 
+    // Lista de categorías para el dropdown
+    val listaCategorias = listOf(
+        "suscripciones", "transporte", "supermercado", "comida", "salud", "ropa",
+        "compras_online", "servicios", "seguros", "educacion", "retiros",
+        "transferencias", "comisiones", "pagos", "devoluciones", "ingresos",
+        "prestamos", "otros"
+    )
+    var expanded by remember { mutableStateOf(false) }
+
     if (showDatePicker) {
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
                 TextButton(onClick = {
                     datePickerState.selectedDateMillis?.let { millis ->
-                        // Corrección: Usar Calendar en UTC para evitar el desfase de un día
                         val calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
                         calendar.timeInMillis = millis
                         fecha = formatter.format(calendar.time)
@@ -114,7 +127,6 @@ fun GastosView(
             ) {
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // ── Icono Ilustrativo ──
                 Box(
                     modifier = Modifier
                         .size(80.dp)
@@ -132,13 +144,19 @@ fun GastosView(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                // ── Formulario ──
                 Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
                     AppOutlinedTextField(
                         value = monto,
                         onValueChange = { monto = it },
                         label = "monto del gasto",
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { focusManager.clearFocus() }
+                        )
                     )
 
                     AppOutlinedTextField(
@@ -148,12 +166,47 @@ fun GastosView(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    AppOutlinedTextField(
-                        value = categoria,
-                        onValueChange = { categoria = it },
-                        label = "categoría (ej. comida, ocio)",
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    // Selector de categoría con Dropdown
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        AppOutlinedTextField(
+                            value = categoria,
+                            onValueChange = { },
+                            label = "categoría",
+                            modifier = Modifier.fillMaxWidth(),
+                            readOnly = true,
+                            enabled = false,
+                            trailingIcon = {
+                                IconButton(onClick = { expanded = true }) {
+                                    Icon(Icons.Default.ArrowDropDown, null, tint = DarkPrimary)
+                                }
+                            }
+                        )
+                        Box(modifier = Modifier.matchParentSize().clickable { expanded = true })
+                        
+                        DropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false },
+                            modifier = Modifier
+                                .fillMaxWidth(0.85f)
+                                .background(DarkSurfaceVariant)
+                        ) {
+                            listaCategorias.forEach { cat ->
+                                DropdownMenuItem(
+                                    text = { 
+                                        Text(
+                                            cat, 
+                                            fontFamily = FrostyFreshFontFamily,
+                                            color = DarkOnBackground
+                                        ) 
+                                    },
+                                    onClick = {
+                                        categoria = cat
+                                        expanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
 
                     Box(modifier = Modifier.fillMaxWidth().clickable { showDatePicker = true }) {
                         AppOutlinedTextField(
@@ -178,7 +231,6 @@ fun GastosView(
 
                 Spacer(modifier = Modifier.height(40.dp))
 
-                // ── Botón Guardar ──
                 Button(
                     onClick = {
                         focusManager.clearFocus()
@@ -187,14 +239,14 @@ fun GastosView(
                             viewModel.setManualError("monto inválido")
                             return@Button
                         }
-                        if (descripcion.isBlank() || fecha.isBlank()) {
+                        if (descripcion.isBlank() || fecha.isBlank() || categoria.isBlank()) {
                             viewModel.setManualError("campos obligatorios")
                             return@Button
                         }
                         viewModel.saveCashTransaction(
                             amount = amountVal,
                             desc = descripcion,
-                            cat = if (categoria.isBlank()) "otros" else categoria,
+                            cat = categoria,
                             date = fecha,
                             type = "gasto",
                             onComplete = { navController.popBackStack() }

@@ -34,10 +34,6 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
     var suscripciones by mutableStateOf<List<Suscripcion>>(emptyList())
     var recordatorios by mutableStateOf<List<Recordatorio>>(emptyList())
 
-    // Listas para métodos de pago
-    var misCuentas by mutableStateOf<List<StmtBankAccount>>(emptyList())
-    var misTarjetas by mutableStateOf<List<StmtCreditCard>>(emptyList())
-
     private val sessionManager = SessionManager(application)
 
     private val apiService: N8nApiService by lazy {
@@ -92,47 +88,10 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
                     recordatorios = apiService.getReminders(uuid)
                 } catch (e: Exception) {
                     if (e is kotlinx.coroutines.CancellationException) throw e
-                    if (e.message?.contains("End of input") == true) recordatorios = emptyList()
                 }
-
-                // Cargar métodos de pago para suscripciones
-                try {
-                    val rawItems = apiService.getTarjetas(uuid)
-                    misCuentas = rawItems.filter { it.accountUuid != null }.map { item ->
-                        StmtBankAccount(
-                            id = item.id,
-                            banco = item.banco ?: "Banco",
-                            titular = item.titular,
-                            accountNumber = item.accountNumber,
-                            clabe = item.clabe,
-                            currency = item.currency ?: "MXN"
-                        )
-                    }
-                    misTarjetas = rawItems.filter { it.cardUuid != null }.map { item ->
-                        StmtCreditCard(
-                            id = item.id,
-                            userId = item.userId ?: "",
-                            cardUuid = item.cardUuid ?: "",
-                            banco = item.banco ?: "Tarjeta",
-                            titular = item.titular,
-                            cardNumberLast4 = item.cardNumberLast4,
-                            currency = item.currency ?: "MXN"
-                        )
-                    }
-                } catch (e: Exception) {
-                    if (e is kotlinx.coroutines.CancellationException) throw e
-                }
-
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                
-                if (e.message?.contains("End of input") == true) {
-                    // Si todo está vacío, no mostramos error, solo listas vacías
-                    gastos = emptyList()
-                    ingresos = emptyList()
-                } else {
-                    errorMessage = "Error al cargar: ${e.message}"
-                }
+                errorMessage = "Error al cargar: ${e.message}"
             } finally {
                 isLoading = false
             }
@@ -176,12 +135,8 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
         monto: Double,
         frecuencia: String,
         fecha: String,
-        desc: String,
-        categoria: String,
-        paymentMethodType: String,
-        cardId: String? = null,
-        accountId: String? = null,
-        isActive: Boolean = true,
+        metodoPago: String,
+        notas: String,
         onComplete: () -> Unit
     ) {
         val uuid = sessionManager.getUserId() ?: return
@@ -189,16 +144,12 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
             isLoading = true
             try {
                 val sub = Suscripcion(
-                    nombre = nombre,
-                    monto = monto,
-                    frecuencia = frecuencia,
-                    fechaCobro = fecha,
-                    descripcion = desc,
-                    categoria = categoria,
-                    paymentMethodType = paymentMethodType,
-                    cardId = cardId,
-                    accountId = accountId,
-                    isActive = isActive
+                    name = nombre,
+                    amount = monto,
+                    frequency = frecuencia,
+                    nextBillingDate = fecha,
+                    paymentMethod = metodoPago,
+                    notes = notas
                 )
                 apiService.saveSubscription(uuid, sub)
                 successMessage = "Suscripción guardada"
@@ -216,11 +167,11 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
     fun saveReminder(
         titulo: String,
         descripcion: String,
-        monto: Double?,
+        monto: Double,
         categoria: String,
         frecuencia: String,
-        fecha: String,
-        tipo: String,
+        reminderDate: String,
+        nextReminderDate: String,
         onComplete: () -> Unit
     ) {
         val uuid = sessionManager.getUserId() ?: return
@@ -230,11 +181,11 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
                 val rem = Recordatorio(
                     titulo = titulo,
                     descripcion = descripcion,
-                    monto = monto,
+                    monto = monto.toString(),
                     categoria = categoria,
                     frecuencia = frecuencia,
-                    fecha = fecha,
-                    tipo = tipo
+                    reminderDate = reminderDate,
+                    nextReminderDate = nextReminderDate
                 )
                 apiService.saveReminder(uuid, rem)
                 successMessage = "Recordatorio guardado"
@@ -290,10 +241,15 @@ class ManualEntryViewModel(application: Application) : AndroidViewModel(applicat
                         val requestFile = RequestBody.create(MediaType.parse(mimeType), bytes)
                         val part = MultipartBody.Part.createFormData("file", fileName, requestFile)
                         
-                        if (isCreditCard) {
+                        val response = if (isCreditCard) {
                             apiService.uploadCreditCardStatement(uuid, part)
                         } else {
                             apiService.uploadStatement(uuid, part)
+                        }
+
+                        if (response.status?.lowercase() == "error") {
+                            errorMessage = response.description ?: "Error desconocido al procesar el archivo"
+                            return@launch // Detenemos la subida si hay error en un archivo
                         }
                     }
                 }

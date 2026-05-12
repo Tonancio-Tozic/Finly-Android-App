@@ -5,10 +5,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Subscriptions
 import androidx.compose.material3.*
@@ -18,7 +20,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,7 +33,10 @@ import com.example.finly.ui.theme.*
 import com.example.finly.utils.FrostyFreshFontFamily
 import com.example.finly.viewModels.ManualEntryViewModel
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,43 +45,27 @@ fun SuscripcionesView(
     viewModel: ManualEntryViewModel = viewModel()
 ) {
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
-    
-    // Cargar métodos de pago al iniciar
-    LaunchedEffect(Unit) { viewModel.loadAll() }
-
     var nombre by rememberSaveable { mutableStateOf("") }
-    var descripcion by rememberSaveable { mutableStateOf("") }
     var monto by rememberSaveable { mutableStateOf("") }
-    var categoria by rememberSaveable { mutableStateOf("") }
-    var frecuenciaLabel by rememberSaveable { mutableStateOf("Mensual") }
-    var frecuenciaValue by rememberSaveable { mutableStateOf("monthly") }
+    var frecuencia by rememberSaveable { mutableStateOf("monthly") }
     var fechaCobro by rememberSaveable { mutableStateOf("") }
-    var isActive by rememberSaveable { mutableStateOf(true) }
-    
-    // Método de pago
-    var selectedPaymentLabel by rememberSaveable { mutableStateOf("Efectivo") }
-    var paymentMethodType by rememberSaveable { mutableStateOf("cash") }
-    var selectedCardId by rememberSaveable { mutableStateOf<String?>(null) }
-    var selectedAccountId by rememberSaveable { mutableStateOf<String?>(null) }
+    var notas by rememberSaveable { mutableStateOf("") }
+    var metodoPago by rememberSaveable { mutableStateOf("card") }
 
     val errorMessage = viewModel.errorMessage
     val isLoading = viewModel.isLoading
 
-    // Dropdowns states
-    var catExpanded by remember { mutableStateOf(false) }
-    var freqExpanded by remember { mutableStateOf(false) }
-    var payExpanded by remember { mutableStateOf(false) }
+    val listaFrecuencias = listOf("monthly", "yearly", "weekly", "quarterly")
+    val listaMetodos = listOf("card", "bank", "cash")
 
-    val categorias = listOf("Entretenimiento", "Streaming", "Música", "Videojuegos", "Productividad", "Educación", "Salud", "Gym", "Cloud", "Otros")
-    val frecuencias = listOf(
-        "Mensual" to "monthly",
-        "Anual" to "yearly",
-        "Semanal" to "weekly",
-        "Trimestral" to "quarterly"
-    )
+    var expandedFreq by remember { mutableStateOf(false) }
+    var expandedMetodo by remember { mutableStateOf(false) }
 
+    // Estado para controlar el DatePicker
     var showDatePicker by remember { mutableStateOf(false) }
     val datePickerState = rememberDatePickerState()
+
+    // Formateador de fecha
     val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).apply {
         timeZone = TimeZone.getTimeZone("UTC")
     }
@@ -104,16 +95,16 @@ fun SuscripcionesView(
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text       = "nueva suscripción",
+                            text = "nueva suscripción",
                             fontFamily = OneSliceFontFamily,
-                            fontSize   = 22.sp,
-                            color      = DarkOnBackground
+                            fontSize = 22.sp,
+                            color = DarkOnBackground
                         )
                         Text(
-                            text       = "Gestiona tus pagos recurrentes",
+                            text = "Gestiona tus pagos recurrentes",
                             fontFamily = FrostyFreshFontFamily,
-                            fontSize   = 14.sp,
-                            color      = DarkOnSurfaceVariant.copy(alpha = 0.8f)
+                            fontSize = 11.sp,
+                            color = DarkOnSurfaceVariant.copy(alpha = 0.6f)
                         )
                     }
                 },
@@ -160,108 +151,93 @@ fun SuscripcionesView(
                 Spacer(modifier = Modifier.height(32.dp))
 
                 Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                    // 1. Nombre
                     AppOutlinedTextField(
                         value = nombre,
-                        onValueChange = { if (it.length <= 120) nombre = it },
+                        onValueChange = { nombre = it },
                         label = "nombre del servicio (ej. Netflix)",
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    // 2. Descripción
-                    AppOutlinedTextField(
-                        value = descripcion,
-                        onValueChange = { if (it.length <= 300) descripcion = it },
-                        label = "descripción (opcional)",
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = false
-                    )
-
-                    // 3. Monto
                     AppOutlinedTextField(
                         value = monto,
-                        onValueChange = { 
-                            if (it.isEmpty() || (it.toDoubleOrNull() != null && it.toDouble() >= 0)) {
-                                monto = it
-                            }
-                        },
-                        label = "monto del pago (MXN)",
+                        onValueChange = { monto = it },
+                        label = "monto del pago",
                         modifier = Modifier.fillMaxWidth(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { focusManager.clearFocus() }
+                        )
                     )
 
-                    // 4. Categoría Dropdown
-                    ExposedDropdownMenuBox(
-                        expanded = catExpanded,
-                        onExpandedChange = { catExpanded = !catExpanded }
-                    ) {
-                        OutlinedTextField(
-                            value = categoria,
-                            onValueChange = {},
+                    // Frecuencia Dropdown
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        AppOutlinedTextField(
+                            value = frecuencia,
+                            onValueChange = { },
+                            label = "frecuencia",
+                            modifier = Modifier.fillMaxWidth(),
                             readOnly = true,
-                            label = { Text("categoría") },
-                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = catExpanded) },
-                            modifier = Modifier.menuAnchor().fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White,
-                                unfocusedBorderColor = Color.Gray.copy(alpha = 0.5f)
-                            )
+                            enabled = false,
+                            trailingIcon = {
+                                IconButton(onClick = { expandedFreq = true }) {
+                                    Icon(Icons.Default.ArrowDropDown, null, tint = DarkPrimary)
+                                }
+                            }
                         )
-                        ExposedDropdownMenu(
-                            expanded = catExpanded,
-                            onDismissRequest = { catExpanded = false }
+                        Box(modifier = Modifier.matchParentSize().clickable { expandedFreq = true })
+                        DropdownMenu(
+                            expanded = expandedFreq,
+                            onDismissRequest = { expandedFreq = false },
+                            modifier = Modifier.fillMaxWidth(0.85f).background(DarkSurfaceVariant)
                         ) {
-                            categorias.forEach { selectionOption ->
+                            listaFrecuencias.forEach { freq ->
                                 DropdownMenuItem(
-                                    text = { Text(selectionOption) },
+                                    text = { Text(freq, color = DarkOnBackground, fontFamily = FrostyFreshFontFamily) },
                                     onClick = {
-                                        categoria = selectionOption
-                                        catExpanded = false
+                                        frecuencia = freq
+                                        expandedFreq = false
                                     }
                                 )
                             }
                         }
                     }
 
-                    // 5. Frecuencia Dropdown
-                    ExposedDropdownMenuBox(
-                        expanded = freqExpanded,
-                        onExpandedChange = { freqExpanded = !freqExpanded }
-                    ) {
-                        OutlinedTextField(
-                            value = frecuenciaLabel,
-                            onValueChange = {},
+                    // Método de Pago Dropdown
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        AppOutlinedTextField(
+                            value = metodoPago,
+                            onValueChange = { },
+                            label = "método de pago",
+                            modifier = Modifier.fillMaxWidth(),
                             readOnly = true,
-                            label = { Text("frecuencia") },
-                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = freqExpanded) },
-                            modifier = Modifier.menuAnchor().fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White,
-                                unfocusedBorderColor = Color.Gray.copy(alpha = 0.5f)
-                            )
+                            enabled = false,
+                            trailingIcon = {
+                                IconButton(onClick = { expandedMetodo = true }) {
+                                    Icon(Icons.Default.ArrowDropDown, null, tint = DarkPrimary)
+                                }
+                            }
                         )
-                        ExposedDropdownMenu(
-                            expanded = freqExpanded,
-                            onDismissRequest = { freqExpanded = false }
+                        Box(modifier = Modifier.matchParentSize().clickable { expandedMetodo = true })
+                        DropdownMenu(
+                            expanded = expandedMetodo,
+                            onDismissRequest = { expandedMetodo = false },
+                            modifier = Modifier.fillMaxWidth(0.85f).background(DarkSurfaceVariant)
                         ) {
-                            frecuencias.forEach { (label, value) ->
+                            listaMetodos.forEach { m ->
                                 DropdownMenuItem(
-                                    text = { Text(label) },
+                                    text = { Text(m, color = DarkOnBackground, fontFamily = FrostyFreshFontFamily) },
                                     onClick = {
-                                        frecuenciaLabel = label
-                                        frecuenciaValue = value
-                                        freqExpanded = false
+                                        metodoPago = m
+                                        expandedMetodo = false
                                     }
                                 )
                             }
                         }
                     }
 
-                    // 6. Fecha
                     Box(modifier = Modifier.fillMaxWidth().clickable { showDatePicker = true }) {
                         AppOutlinedTextField(
                             value = fechaCobro,
@@ -277,92 +253,13 @@ fun SuscripcionesView(
                         Box(modifier = Modifier.matchParentSize().clickable { showDatePicker = true })
                     }
 
-                    // 7. Método de pago Dropdown
-                    ExposedDropdownMenuBox(
-                        expanded = payExpanded,
-                        onExpandedChange = { payExpanded = !payExpanded }
-                    ) {
-                        OutlinedTextField(
-                            value = selectedPaymentLabel,
-                            onValueChange = {},
-                            readOnly = true,
-                            label = { Text("método de pago") },
-                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = payExpanded) },
-                            modifier = Modifier.menuAnchor().fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White,
-                                unfocusedBorderColor = Color.Gray.copy(alpha = 0.5f)
-                            )
-                        )
-                        ExposedDropdownMenu(
-                            expanded = payExpanded,
-                            onDismissRequest = { payExpanded = false }
-                        ) {
-                            // Opción Efectivo
-                            DropdownMenuItem(
-                                text = { Text("Efectivo") },
-                                onClick = {
-                                    selectedPaymentLabel = "Efectivo"
-                                    paymentMethodType = "cash"
-                                    selectedCardId = null
-                                    selectedAccountId = null
-                                    payExpanded = false
-                                }
-                            )
-                            
-                            // Cuentas de Débito
-                            viewModel.misCuentas.forEach { account ->
-                                DropdownMenuItem(
-                                    text = { Text("${account.banco} Débito ****${account.accountNumber?.takeLast(4) ?: ""}") },
-                                    onClick = {
-                                        selectedPaymentLabel = "${account.banco} Débito ****${account.accountNumber?.takeLast(4) ?: ""}"
-                                        paymentMethodType = "debit"
-                                        selectedAccountId = account.id
-                                        selectedCardId = null
-                                        payExpanded = false
-                                    }
-                                )
-                            }
-
-                            // Tarjetas de Crédito
-                            viewModel.misTarjetas.forEach { card ->
-                                DropdownMenuItem(
-                                    text = { Text("${card.banco} Crédito ****${card.cardNumberLast4 ?: ""}") },
-                                    onClick = {
-                                        selectedPaymentLabel = "${card.banco} Crédito ****${card.cardNumberLast4 ?: ""}"
-                                        paymentMethodType = "credit"
-                                        selectedCardId = card.id
-                                        selectedAccountId = null
-                                        payExpanded = false
-                                    }
-                                )
-                            }
-                        }
-                    }
-
-                    // 8. Estado activo
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = "suscripción activa",
-                            fontFamily = FrostyFreshFontFamily,
-                            fontSize = 16.sp,
-                            color = DarkOnBackground
-                        )
-                        Switch(
-                            checked = isActive,
-                            onCheckedChange = { isActive = it },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = DarkPrimary
-                            )
-                        )
-                    }
+                    AppOutlinedTextField(
+                        value = notas,
+                        onValueChange = { notas = it },
+                        label = "notas (opcional)",
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = false
+                    )
                 }
 
                 errorMessage?.let {
@@ -375,26 +272,22 @@ fun SuscripcionesView(
                 Button(
                     onClick = {
                         focusManager.clearFocus()
-                        val amountVal = monto.toDoubleOrNull()
+                        val amountVal = monto.replace("$", "").trim().toDoubleOrNull()
                         if (amountVal == null) {
                             viewModel.setManualError("monto inválido")
                             return@Button
                         }
-                        if (nombre.isBlank() || categoria.isBlank() || fechaCobro.isBlank()) {
-                            viewModel.setManualError("campos obligatorios faltantes")
+                        if (nombre.isBlank() || fechaCobro.isBlank()) {
+                            viewModel.setManualError("campos obligatorios")
                             return@Button
                         }
                         viewModel.saveSubscription(
                             nombre = nombre,
                             monto = amountVal,
-                            frecuencia = frecuenciaValue,
+                            frecuencia = frecuencia,
                             fecha = fechaCobro,
-                            desc = descripcion,
-                            categoria = categoria,
-                            paymentMethodType = paymentMethodType,
-                            cardId = selectedCardId,
-                            accountId = selectedAccountId,
-                            isActive = isActive,
+                            metodoPago = metodoPago,
+                            notas = notas,
                             onComplete = { navController.popBackStack() }
                         )
                     },
