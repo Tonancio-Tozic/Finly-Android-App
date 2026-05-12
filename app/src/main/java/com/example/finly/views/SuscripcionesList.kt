@@ -208,14 +208,14 @@ fun SuscripcionListItem(sub: com.example.finly.data.Suscripcion) {
             
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = sub.name,
+                    text = sub.nombre,
                     fontFamily = FrostyFreshFontFamily,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
                 )
                 Text(
-                    text = "próximo: ${sub.nextBillingDate}",
+                    text = "próximo: ${sub.fechaCobro}",
                     fontFamily = FrostyFreshFontFamily,
                     fontSize = 13.sp,
                     color = Color.White.copy(alpha = 0.8f)
@@ -224,14 +224,14 @@ fun SuscripcionListItem(sub: com.example.finly.data.Suscripcion) {
             
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = "$${sub.amount.toInt()}",
+                    text = "$${sub.monto.toInt()}",
                     fontFamily = OneSliceFontFamily,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
                 )
                 Text(
-                    text = sub.frequency.lowercase(),
+                    text = sub.frecuencia.lowercase(),
                     fontFamily = FrostyFreshFontFamily,
                     fontSize = 10.sp,
                     color = Color.White.copy(alpha = 0.7f)
