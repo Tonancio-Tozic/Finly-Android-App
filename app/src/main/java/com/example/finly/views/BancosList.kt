@@ -24,6 +24,7 @@ import androidx.navigation.NavController
 import com.example.finly.components.*
 import com.example.finly.ui.theme.*
 import com.example.finly.utils.FrostyFreshFontFamily
+import com.example.finly.viewModels.ManualEntryViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,7 +41,15 @@ fun BancosListView(
     var showUploadDialog by remember { mutableStateOf(false) }
 
     if (showUploadDialog) {
-        UploadEstadosDialog { showUploadDialog = false }
+        val manualViewModel: ManualEntryViewModel = viewModel()
+        LaunchedEffect(Unit) {
+            manualViewModel.resetUploadState()
+        }
+        UploadEstadosDialog(
+            viewModel = manualViewModel,
+            isCreditCard = false,
+            onDismiss = { showUploadDialog = false }
+        )
     }
 
     Scaffold(
@@ -116,8 +125,6 @@ fun BancosListView(
                                 numero   = account.accountNumber ?: "**** ****",
                                 tipo     = "Débito",
                                 balance  = account.periods.firstOrNull()?.saldoFinal?.toDoubleOrNull() ?: 0.0,
-                                limit    = 0.0,
-                                available = account.periods.firstOrNull()?.saldoFinal?.toDoubleOrNull() ?: 0.0,
                                 currency = account.currency,
                                 periodos = account.periods.map { it.periodo ?: "Sin nombre" },
                                 onEliminar = { 
