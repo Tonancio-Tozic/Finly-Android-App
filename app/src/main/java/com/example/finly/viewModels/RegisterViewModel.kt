@@ -8,15 +8,13 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.finly.network.N8nApiService
+import com.example.finly.network.RetrofitClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
-import java.util.concurrent.TimeUnit
 
 class RegisterViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -24,19 +22,7 @@ class RegisterViewModel(application: Application) : AndroidViewModel(application
     var errorMessage by mutableStateOf<String?>(null)
     var registerSuccess by mutableStateOf(false)
 
-    private val apiService: N8nApiService by lazy {
-        val okHttpClient = okhttp3.OkHttpClient.Builder()
-            .connectTimeout(120, TimeUnit.SECONDS)
-            .readTimeout(120, TimeUnit.SECONDS)
-            .build()
-
-        Retrofit.Builder()
-            .baseUrl("https://proyecto-financiero-n8n.lol/")
-            .client(okHttpClient)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(N8nApiService::class.java)
-    }
+    private val apiService: N8nApiService = RetrofitClient.apiService
 
     private suspend fun getFilePart(uri: Uri): MultipartBody.Part? = withContext(Dispatchers.IO) {
         val context = getApplication<Application>().applicationContext

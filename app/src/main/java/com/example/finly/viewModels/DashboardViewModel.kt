@@ -8,11 +8,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.finly.data.DashboardData
 import com.example.finly.network.N8nApiService
+import com.example.finly.network.RetrofitClient
 import com.example.finly.utils.SessionManager
 import kotlinx.coroutines.launch
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
-import java.util.concurrent.TimeUnit
 
 class DashboardViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -22,19 +20,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
 
     private val sessionManager = SessionManager(application)
 
-    private val apiService: N8nApiService by lazy {
-        val okHttpClient = okhttp3.OkHttpClient.Builder()
-            .connectTimeout(60, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
-            .build()
-
-        Retrofit.Builder()
-            .baseUrl("https://proyecto-financiero-n8n.lol/")
-            .client(okHttpClient)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(N8nApiService::class.java)
-    }
+    private val apiService: N8nApiService = RetrofitClient.apiService
 
     fun loadDashboardData() {
         val uid = sessionManager.getUserId()

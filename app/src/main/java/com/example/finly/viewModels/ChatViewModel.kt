@@ -8,12 +8,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.finly.data.ChatRequest
 import com.example.finly.network.N8nApiService
+import com.example.finly.network.RetrofitClient
 import com.google.gson.JsonSyntaxException
 import kotlinx.coroutines.launch
-import okhttp3.OkHttpClient
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
-import java.util.concurrent.TimeUnit
 
 class ChatViewModel : ViewModel() {
 
@@ -22,20 +19,7 @@ class ChatViewModel : ViewModel() {
     var isSending by mutableStateOf(false)
         private set
 
-    private val apiService: N8nApiService by lazy {
-        val okHttpClient = OkHttpClient.Builder()
-            .connectTimeout(300, TimeUnit.SECONDS)
-            .readTimeout(6000, TimeUnit.SECONDS)
-            .writeTimeout(300, TimeUnit.SECONDS)
-            .build()
-
-        Retrofit.Builder()
-            .baseUrl("https://proyecto-financiero-n8n.lol/")
-            .client(okHttpClient)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(N8nApiService::class.java)
-    }
+    private val apiService: N8nApiService = RetrofitClient.apiService
 
     fun enviarMensaje(texto: String, sessionId: String) {
         if (texto.isBlank()) return

@@ -8,11 +8,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.finly.data.TransactionsResponse
 import com.example.finly.network.N8nApiService
+import com.example.finly.network.RetrofitClient
 import com.example.finly.utils.SessionManager
 import kotlinx.coroutines.launch
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
-import java.util.concurrent.TimeUnit
 
 class TransactionsViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -22,21 +20,7 @@ class TransactionsViewModel(application: Application) : AndroidViewModel(applica
 
     private val sessionManager = SessionManager(application)
 
-    private val apiService: N8nApiService by lazy {
-        val okHttpClient = okhttp3.OkHttpClient.Builder()
-            .connectTimeout(60, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
-            .followRedirects(true)
-            .followSslRedirects(true)
-            .build()
-
-        Retrofit.Builder()
-            .baseUrl("https://proyecto-financiero-n8n.lol/")
-            .client(okHttpClient)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(N8nApiService::class.java)
-    }
+    private val apiService: N8nApiService = RetrofitClient.apiService
 
     fun loadTransactions() {
         val rawUuid = sessionManager.getUserId()
