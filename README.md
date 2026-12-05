@@ -71,6 +71,13 @@
 
 ---
 
+## ⚙️ Backend, IA & Base de Datos
+
+* 🤖 **Flujos de Automatización n8n**: Flujo completo de orquestación con LangChain y modelo LLM Ollama (`qwen2.5:7b`) disponible en [workflow-finly.json](./workflow-finly.json).
+* 🗄️ **Base de Datos PostgreSQL**: Esquema relacional DDL completo con tablas de usuarios, personalidades de IA, transacciones y estados de cuenta disponible en [database/schema.sql](./database/schema.sql).
+
+---
+
 ## ⚙️ Configuración e Instalación
 
 1. Clona este repositorio:
